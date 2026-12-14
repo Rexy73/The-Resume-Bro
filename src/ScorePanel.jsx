@@ -1,0 +1,34 @@
+import Engine from "./engine.js";
+
+const LEVEL = { high: "Fix", medium: "Improve", low: "Tip", good: "Good" };
+
+export default function ScorePanel({ r, roles, autoTitle, fromText, hasRole, roleMode, setRoleMode, onAdd, onFocus, onTailor }) {
+  const label = r.total >= 85 ? "Excellent" : r.grade || "";
+  return (
+    <div className="sp">
+      <div className="card">
+        <label className="f"><span>Scored for</span>
+          <select value={roleMode} onChange={(e) => setRoleMode(e.target.value)}>
+            <option value="auto">Auto ({autoTitle ? autoTitle + (fromText ? ", from your text" : "") : "none detected"})</option>
+            {Engine.listRoles().map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</select></label>
+        <div className="sh"><div className="ring" style={{ "--p": r.total }}><span>{r.total}</span><small>out of 100</small></div>
+          <div className="gr">{label}</div><div className="mu">{hasRole ? "for " + r.roleTitle : "general review, no target role"}</div></div>
+        {r.breakdown.map((b) => (
+          <div className="br" key={b.label}><div><span>{b.label}</span><b>{b.score}/{b.max}</b></div>
+            <u><i style={{ width: (b.score / b.max) * 100 + "%", background: b.score / b.max < 0.75 ? "#D98A0B" : "#1F9D6B" }} /></u></div>))}
+      </div>
+      {!hasRole && (() => { const rs = (r.breakdown.find((b) => /role/i.test(b.label)) || { score: 0 }).score; return (
+        <div className="tip low"><b>Note:</b> Role Skill Match only knows 5 software roles (frontend, full-stack, backend, data, ML). This resume doesn’t look like one of them, so that part scores low. Without it, your score is <b>{Math.round(((r.total - rs) / 75) * 100)}%</b>.</div>); })()}
+      <button className="tj" onClick={onTailor}>Tailor to a job description →</button>
+      <h3>Suggestions</h3>
+      {r.suggestions.filter((s) => hasRole || !/postings often ask/i.test(s.text)).slice(0, 7).map((s, i) => <div key={i} className={"tip " + s.level}><b>{LEVEL[s.level]}:</b> {s.text}</div>)}
+      {r.bulletIssues.length > 0 && <><h3>Bullet doctor</h3>
+        {r.bulletIssues.slice(0, 4).map((b, i) => <div key={i} className="bd" onClick={() => onFocus(b.text)}><i>“{b.text.slice(0, 70)}{b.text.length > 70 ? "…" : ""}”</i><span>{b.issues.join(" · ")}</span></div>)}</>}
+      {hasRole ? <><h3>In demand for {r.roleTitle}</h3>
+      <div className="chips">{r.inDemand.map((d) => d.have ? <span key={d.skill} className="c y">✓ {Engine.prettySkill(d.skill)}</span>
+        : <button key={d.skill} className="c m" onClick={() => onAdd(Engine.prettySkill(d.skill))}>+ {Engine.prettySkill(d.skill)} <small>~{d.demand}%</small></button>)}</div>
+      <p className="mu">Add only skills you really have. Demand figures are curated estimates.</p></> : <p className="mu">Pick a target role above to see in-demand skills for it.</p>}
+      <h3>Best-fit roles</h3>
+      {roles.topRoles.slice(0, 3).map((x) => <div key={x.id} className="rw"><span>{x.title}</span><b>{x.confidence}%</b></div>)}
+    </div>);
+}
