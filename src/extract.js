@@ -103,14 +103,16 @@ export function setSummaryOp(els, text, nid) {
 const join = (a) => (a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1] : a[0] || "");
 /* A short summary written only from facts already in the resume, aimed at the posting. */
 export function suggestSummary(resume, jd, match) {
-  const own = (resume.headline || "").split(/\s+[—–|-]\s+|\s*\|\s*/)[0].trim(), title = (/^target role$/i.test(own) ? "" : own) || (match && match.looksLike ? match.looksLike.title : "Candidate");
+  const labelled = (jd || "").match(/\b(?:job\s*title|position|designation)\s*[:\-–]\s*([^\n,.(|]{3,60})/i), first = (jd || "").split("\n").map((x) => x.trim()).find(Boolean) || "";
+  const jdTitle = labelled ? labelled[1].trim() : first.length <= 60 && !/[.:]$/.test(first) && first.split(/\s+/).length <= 7 && !/\b(if|i use|pasted)\b/i.test(first) ? first.replace(/,.*$/, "") : null;
+  const own = (resume.headline || "").split(/\s+[—–|-]\s+|\s*\|\s*/)[0].trim(), named = /^target role$/i.test(own) ? "" : own;
+  // the posting's own job title wins over our guess of the role; a resume with no headline of its own is described as a candidate for it
+  const title = named || (jdTitle ? jdTitle + " candidate" : match && match.looksLike ? match.looksLike.title : "Candidate");
   const mine = [...new Set([...(match ? match.matchedSkills : []), ...Engine.extractListedSkills(resume.skills)])].slice(0, 4).map(Engine.prettySkill);
   const bullets = [...resume.experiences, ...resume.projects].flatMap((x) => Engine.parseBullets(x.bullets)).filter((b) => /\d/.test(b));
   const weight = (b) => (/%/.test(b) ? 2 : 0) + (b.match(/\d+/g) || []).length, best = bullets.sort((a, b) => weight(b) - weight(a))[0];
-  const labelled = (jd || "").match(/\b(?:job\s*title|position|designation)\s*[:\-–]\s*([^\n,.(|]{3,60})/i), first = (jd || "").split("\n").map((x) => x.trim()).find(Boolean) || "";
-  const jdTitle = labelled ? labelled[1].trim() : first.length <= 60 && !/[.:]$/.test(first) && first.split(/\s+/).length <= 7 && !/\b(if|i use|pasted)\b/i.test(first) ? first.replace(/,.*$/, "") : null;
-  return [mine.length ? `${title} with hands-on experience in ${join(mine)}.` : `${title}.`, best ? best.replace(BUL, "").replace(/[.\s]+$/, "") + "." : "",
-    jdTitle ? `Seeking a ${jdTitle} role.` : match && match.looksLike ? `Interested in ${match.looksLike.title} roles.` : ""].filter(Boolean).join(" ");
+  const seeking = named && jdTitle ? `Seeking a ${jdTitle} role.` : !named && !jdTitle && match && match.looksLike ? `Interested in ${match.looksLike.title} roles.` : "";
+  return [mine.length ? `${title} with hands-on experience in ${join(mine)}.` : `${title}.`, best ? best.replace(BUL, "").replace(/[.\s]+$/, "") + "." : "", seeking].filter(Boolean).join(" ");
 }
 
 /* The role a resume says it is aiming for (headline first, then summary), if it names one of the known roles. */

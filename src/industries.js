@@ -53,7 +53,7 @@ const RAW_SKILLS = [
   "translation|localization|localisation|transcription",
   "storytelling",
   "kpis|kpi tracking|performance metrics|key performance indicators",
-  "customer relationship management|crm|zoho crm|zoho",
+  "crm|customer relationship management|zoho crm|zoho",
   "campaign analytics|campaign metrics|marketing analytics",
 
   /* design & creative */
@@ -316,7 +316,7 @@ const RAW_SKILLS = [
 /* Display names for skills whose automatic Title Case would look wrong. */
 export const PRETTY_EXTRA = {
   seo: "SEO", sem: "SEM", tds: "TDS", "google ads": "Google Ads", "meta ads": "Meta Ads", "social media": "Social Media",
-  crm: "CRM", "customer relationship management": "CRM", hubspot: "HubSpot", "google analytics": "Google Analytics",
+  crm: "CRM", hubspot: "HubSpot", "google analytics": "Google Analytics",
   canva: "Canva", kpis: "KPIs", "ui design": "UI Design", "ux design": "UX Design", "adobe photoshop": "Photoshop",
   "adobe illustrator": "Illustrator", "adobe indesign": "InDesign", "after effects": "After Effects",
   "3d modeling": "3D Modeling", "b2b sales": "B2B Sales", "business development": "Business Development",

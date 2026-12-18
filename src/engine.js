@@ -613,7 +613,10 @@ export default (function (factory) { return factory(); })(function () {
 
   function matchJobDescription(input, jdText) {
     const d = normalizeResume(input);
-    const jd = str(jdText, LIMITS.jd);
+    let jd = str(jdText, LIMITS.jd);
+    // perks, pay and "how to apply" are not skills ("health insurance", "learning and development stipend") — ignore them when the posting is long enough
+    const tail = jd.search(/^\s*(?:what we offer|benefits|perks(?: and benefits)?|how to apply|why join us|compensation|about (?:us|the company))\s*:?\s*$/im);
+    if (tail > 0 && wordCount(jd.slice(0, tail)) >= 30) jd = jd.slice(0, tail);
     if (wordCount(jd) < 5) return { score: null, message: "Paste a job description (at least a few lines) to see how well you match." };
 
     const jdSkills = extractSkills(jd);

@@ -1,0 +1,64 @@
+diff --git a/src/engine.js b/src/engine.js
+index 923948f..b5a5e54 100644
+--- a/src/engine.js
++++ b/src/engine.js
+@@ -613,7 +613,10 @@ export default (function (factory) { return factory(); })(function () {
+ 
+   function matchJobDescription(input, jdText) {
+     const d = normalizeResume(input);
+-    const jd = str(jdText, LIMITS.jd);
++    let jd = str(jdText, LIMITS.jd);
++    // perks, pay and "how to apply" are not skills ("health insurance", "learning and development stipend") — ignore them when the posting is long enough
++    const tail = jd.search(/^\s*(?:what we offer|benefits|perks(?: and benefits)?|how to apply|why join us|compensation|about (?:us|the company))\s*:?\s*$/im);
++    if (tail > 0 && wordCount(jd.slice(0, tail)) >= 30) jd = jd.slice(0, tail);
+     if (wordCount(jd) < 5) return { score: null, message: "Paste a job description (at least a few lines) to see how well you match." };
+ 
+     const jdSkills = extractSkills(jd);
+diff --git a/src/extract.js b/src/extract.js
+index 7505285..a171db7 100644
+--- a/src/extract.js
++++ b/src/extract.js
+@@ -103,14 +103,16 @@ export function setSummaryOp(els, text, nid) {
+ const join = (a) => (a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1] : a[0] || "");
+ /* A short summary written only from facts already in the resume, aimed at the posting. */
+ export function suggestSummary(resume, jd, match) {
+-  const own = (resume.headline || "").split(/\s+[—–|-]\s+|\s*\|\s*/)[0].trim(), title = (/^target role$/i.test(own) ? "" : own) || (match && match.looksLike ? match.looksLike.title : "Candidate");
++  const labelled = (jd || "").match(/\b(?:job\s*title|position|designation)\s*[:\-–]\s*([^\n,.(|]{3,60})/i), first = (jd || "").split("\n").map((x) => x.trim()).find(Boolean) || "";
++  const jdTitle = labelled ? labelled[1].trim() : first.length <= 60 && !/[.:]$/.test(first) && first.split(/\s+/).length <= 7 && !/\b(if|i use|pasted)\b/i.test(first) ? first.replace(/,.*$/, "") : null;
++  const own = (resume.headline || "").split(/\s+[—–|-]\s+|\s*\|\s*/)[0].trim(), named = /^target role$/i.test(own) ? "" : own;
++  // the posting's own job title wins over our guess of the role; a resume with no headline of its own is described as a candidate for it
++  const title = named || (jdTitle ? jdTitle + " candidate" : match && match.looksLike ? match.looksLike.title : "Candidate");
+   const mine = [...new Set([...(match ? match.matchedSkills : []), ...Engine.extractListedSkills(resume.skills)])].slice(0, 4).map(Engine.prettySkill);
+   const bullets = [...resume.experiences, ...resume.projects].flatMap((x) => Engine.parseBullets(x.bullets)).filter((b) => /\d/.test(b));
+   const weight = (b) => (/%/.test(b) ? 2 : 0) + (b.match(/\d+/g) || []).length, best = bullets.sort((a, b) => weight(b) - weight(a))[0];
+-  const labelled = (jd || "").match(/\b(?:job\s*title|position|designation)\s*[:\-–]\s*([^\n,.(|]{3,60})/i), first = (jd || "").split("\n").map((x) => x.trim()).find(Boolean) || "";
+-  const jdTitle = labelled ? labelled[1].trim() : first.length <= 60 && !/[.:]$/.test(first) && first.split(/\s+/).length <= 7 && !/\b(if|i use|pasted)\b/i.test(first) ? first.replace(/,.*$/, "") : null;
+-  return [mine.length ? `${title} with hands-on experience in ${join(mine)}.` : `${title}.`, best ? best.replace(BUL, "").replace(/[.\s]+$/, "") + "." : "",
+-    jdTitle ? `Seeking a ${jdTitle} role.` : match && match.looksLike ? `Interested in ${match.looksLike.title} roles.` : ""].filter(Boolean).join(" ");
++  const seeking = named && jdTitle ? `Seeking a ${jdTitle} role.` : !named && !jdTitle && match && match.looksLike ? `Interested in ${match.looksLike.title} roles.` : "";
++  return [mine.length ? `${title} with hands-on experience in ${join(mine)}.` : `${title}.`, best ? best.replace(BUL, "").replace(/[.\s]+$/, "") + "." : "", seeking].filter(Boolean).join(" ");
+ }
+ 
+ /* The role a resume says it is aiming for (headline first, then summary), if it names one of the known roles. */
+diff --git a/src/industries.js b/src/industries.js
+index 1b5e651..6f288b2 100644
+--- a/src/industries.js
++++ b/src/industries.js
+@@ -53,7 +53,7 @@ const RAW_SKILLS = [
+   "translation|localization|localisation|transcription",
+   "storytelling",
+   "kpis|kpi tracking|performance metrics|key performance indicators",
+-  "customer relationship management|crm|zoho crm|zoho",
++  "crm|customer relationship management|zoho crm|zoho",
+   "campaign analytics|campaign metrics|marketing analytics",
+ 
+   /* design & creative */
+@@ -316,7 +316,7 @@ const RAW_SKILLS = [
+ /* Display names for skills whose automatic Title Case would look wrong. */
+ export const PRETTY_EXTRA = {
+   seo: "SEO", sem: "SEM", tds: "TDS", "google ads": "Google Ads", "meta ads": "Meta Ads", "social media": "Social Media",
+-  crm: "CRM", "customer relationship management": "CRM", hubspot: "HubSpot", "google analytics": "Google Analytics",
++  crm: "CRM", hubspot: "HubSpot", "google analytics": "Google Analytics",
+   canva: "Canva", kpis: "KPIs", "ui design": "UI Design", "ux design": "UX Design", "adobe photoshop": "Photoshop",
+   "adobe illustrator": "Illustrator", "adobe indesign": "InDesign", "after effects": "After Effects",
+   "3d modeling": "3D Modeling", "b2b sales": "B2B Sales", "business development": "Business Development",
