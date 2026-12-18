@@ -174,7 +174,10 @@ export default function App({ uid, rid, storageKey, title, onBack }) {
     try {
       const word = /\.docx$/i.test(f.name), img = /^image\//.test(f.type) || /\.(png|jpe?g|webp)$/i.test(f.name);
       const mod = word ? await import("./docxImport.js") : await import("./pdfImport.js");
-      setImp({ ...(await (word ? mod.importDocx(f) : img ? mod.importImage(f, setBusy) : mod.importPdf(f, setBusy))), name: f.name });
+      const res = await (word ? mod.importDocx(f) : img ? mod.importImage(f, setBusy) : mod.importPdf(f, setBusy));
+      const { checkResume } = await import("./resumeCheck.js"), chk = checkResume(res.els, { scanned: img || !!res.ocr });
+      if (!chk.ok) throw new Error("This doesn't look like a resume, so it was not imported. " + chk.reason + "\n\nResume Bro only imports resumes (PDF, Word or a scan of one).");
+      setImp({ ...res, name: f.name });
     } catch (e) { alert(e.message || "Could not read that file."); }
     setBusy("");
   };

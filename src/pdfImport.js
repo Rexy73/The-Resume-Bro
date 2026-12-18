@@ -219,5 +219,5 @@ function build(pages, meta) {
   if (meta.ocr) rep.warnings.push("This is a scan, so the text was read with OCR. Please proofread it: wrong characters, and guessed bold, are possible. Colours are not carried over.");
   if (!rep.sections.length) rep.warnings.push("No section headings were recognised, so content was kept as plain blocks.");
   const { order, rows } = finalize(els, page_, rep);
-  return { els: order, thumb: meta.thumb, report: { rows, warnings: rep.warnings } };
+  return { els: order, thumb: meta.thumb, ocr: !!meta.ocr, report: { rows, warnings: rep.warnings } };
 }
