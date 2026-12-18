@@ -95,3 +95,7 @@ button.tc:hover{border-color:var(--sel);background:var(--violet-bg)}.tc b{font-s
 .wire .cols.rev{flex-direction:row-reverse}
 
 [data-theme="dark"] .logo{background:#34506F}
+
+#rb-tip{position:fixed;left:0;top:0;z-index:99999;max-width:260px;padding:6px 10px;border-radius:7px;background:var(--ink);color:var(--surface);font:600 12px/1.35 "Inter","Segoe UI",Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.28);pointer-events:none;opacity:0;transform:translateY(-2px);transition:opacity .12s,transform .12s}
+#rb-tip.show{opacity:1;transform:none}
+@media print{#rb-tip{display:none}}
