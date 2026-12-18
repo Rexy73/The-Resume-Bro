@@ -611,6 +611,18 @@ export default (function (factory) { return factory(); })(function () {
     "opportunity environment related degree computer science engineering bachelor equivalent"
   ).split(" "));
 
+  /* A real posting talks about the role, the work and what the employer wants — not just a few tool names or a pasted command. */
+  const JD_SIGNALS = ["responsibilities", "responsibility", "requirements", "required", "qualifications", "qualification", "experience", "candidate", "candidates",
+    "role", "position", "job", "hiring", "looking for", "skills", "proficiency", "proficient", "knowledge", "years", "degree", "bachelor", "master", "preferred",
+    "team", "collaborate", "manage", "develop", "support", "ability", "responsible", "duties", "salary", "benefits", "apply", "location", "full-time", "part-time", "internship", "we are", "you will", "must", "familiarity"];
+  function looksLikeJobPosting(text) {
+    const t = " " + String(text).toLowerCase().replace(/[^a-z\s-]/g, " ").replace(/\s+/g, " ") + " ";
+    const words = wordCount(text), hits = JD_SIGNALS.filter((w) => t.includes(" " + w + " ") || t.includes(" " + w + "s ")).length;
+    if ([...extractSkills(text)].filter((x) => !SOFT_IDS.has(x)).length >= 4) return true; // a list of tools and skills is a fine posting too
+    if (words < 12) return false;
+    return words < 60 ? hits >= 3 : hits >= 4;
+  }
+
   function matchJobDescription(input, jdText) {
     const d = normalizeResume(input);
     let jd = str(jdText, LIMITS.jd);
@@ -618,6 +630,7 @@ export default (function (factory) { return factory(); })(function () {
     const tail = jd.search(/^\s*(?:what we offer|benefits|perks(?: and benefits)?|how to apply|why join us|compensation|about (?:us|the company))\s*:?\s*$/im);
     if (tail > 0 && wordCount(jd.slice(0, tail)) >= 30) jd = jd.slice(0, tail);
     if (wordCount(jd) < 5) return { score: null, message: "Paste a job description (at least a few lines) to see how well you match." };
+    if (!looksLikeJobPosting(jd)) return { score: null, notJd: true, message: "That doesn’t look like a job description. Paste the full posting (role, responsibilities, requirements) and we’ll compare it with your resume." };
 
     const jdSkills = extractSkills(jd);
     const { all: mine } = detectSkills(d);
@@ -647,6 +660,7 @@ export default (function (factory) { return factory(); })(function () {
   }
 
   return {
+    isSoftSkill: (id) => SOFT_IDS.has(id), looksLikeJobPosting,
     VERSION: "1.0.0", LIMITS, DEMAND_NOTE, ROLES, STRONG_VERBS,
     prettySkill, emptyResume, sampleResume, normalizeResume, resumeToText, toPlainText, parseBullets, wordCount,
     extractSkills, extractListedSkills, listRoles, predictRoles, evaluateResume, matchJobDescription,

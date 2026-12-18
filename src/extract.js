@@ -117,11 +117,27 @@ export function suggestSummary(resume, jd, match) {
   const own = (resume.headline || "").split(/\s+[—–|-]\s+|\s*\|\s*/)[0].trim(), named = /^target role$/i.test(own) ? "" : own;
   // the posting's own job title wins over our guess of the role; a resume with no headline of its own is described as a candidate for it
   const title = named || (jdTitle ? jdTitle + " candidate" : match && match.looksLike ? match.looksLike.title : "Candidate");
-  const mine = [...new Set([...(match ? match.matchedSkills : []), ...Engine.extractListedSkills(resume.skills)])].slice(0, 4).map(Engine.prettySkill);
+  const all = [...new Set([...(match ? match.matchedSkills : []), ...Engine.extractListedSkills(resume.skills)])];
+  const hard = all.filter((x) => !Engine.isSoftSkill(x)).map(Engine.prettySkill), soft = all.filter((x) => Engine.isSoftSkill(x)).map(Engine.prettySkill);
   const bullets = [...resume.experiences, ...resume.projects].flatMap((x) => Engine.parseBullets(x.bullets)).filter((b) => /\d/.test(b));
-  const weight = (b) => (/%/.test(b) ? 2 : 0) + (b.match(/\d+/g) || []).length, best = bullets.sort((a, b) => weight(b) - weight(a))[0];
-  const seeking = named && jdTitle ? `Seeking a ${jdTitle} role.` : !named && !jdTitle && match && match.looksLike ? `Interested in ${match.looksLike.title} roles.` : "";
-  return [mine.length ? `${title} with hands-on experience in ${join(mine)}.` : `${title}.`, best ? best.replace(BUL, "").replace(/[.\s]+$/, "") + "." : "", seeking].filter(Boolean).join(" ");
+  const weight = (b) => (/%/.test(b) ? 2 : 0) + (b.match(/\d+/g) || []).length, clean = (b) => b.replace(BUL, "").replace(/[.\s]+$/, "") + ".";
+  const best = bullets.sort((a, b) => weight(b) - weight(a)).slice(0, 2).map(clean).filter((b) => b.split(/\s+/).length <= 24);
+  const exp = resume.experiences.find((e) => (e.role || "").trim()), proj = resume.projects.map((x) => (x.name || "").trim()).filter(Boolean).slice(0, 2);
+  const edu = resume.education.find((e) => (e.degree || "").trim());
+  // pieces in priority order; each is only made from what the resume already says
+  const parts = [
+    { k: 1, at: 0, t: hard.length ? `${title} with hands-on experience in ${join(hard.slice(0, 6))}.` : `${title}.` },
+    { k: 4, at: 4, t: named && jdTitle ? `Seeking a ${jdTitle} role.` : !named && !jdTitle && match && match.looksLike ? `Interested in ${match.looksLike.title} roles.` : "" },
+    { k: 2, at: 3, t: best[0] || "" },
+    { k: 3, at: 1, t: exp ? `Experience as ${exp.role.trim()}${(exp.org || "").trim() ? " at " + exp.org.trim() : ""}.` : proj.length ? `Built projects including ${join(proj)}.` : "" },
+    { k: 5, at: 2, t: edu ? `Holds a ${edu.degree.trim()}${(edu.school || "").trim() ? " from " + edu.school.trim() : ""}.` : "" },
+    { k: 6, at: 5, t: soft.length ? `Strengths include ${join(soft.slice(0, 3)).toLowerCase()}.` : "" },
+    { k: 7, at: 3.5, t: best[1] || "" },
+  ].filter((p) => p.t);
+  // keep it near 55 words (ATS tools like 25–60): add pieces by priority until full, then write them in reading order
+  const picked = []; let words = 0;
+  for (const p of [...parts].sort((a, b) => a.k - b.k)) { const n = p.t.split(/\s+/).length; if (!picked.length || words + n <= 58) { picked.push(p); words += n; } }
+  return picked.sort((a, b) => a.at - b.at).map((p) => p.t).join(" ");
 }
 
 /* The role a resume says it is aiming for (headline first, then summary), if it names one of the known roles. */
