@@ -45,6 +45,8 @@ function useDoc(key) {
 export default function App({ uid, rid, storageKey, title, onBack }) {
   const doc = useDoc(storageKey), { els } = doc;
   const [sel, setSel] = useState(null), [edit, setEdit] = useState(null), [z, setZ] = useState(() => { try { const w = innerWidth, room = w <= 900 ? w - 32 : w <= 1180 ? w - 570 : 0; return room ? Math.max(0.3, Math.min(0.8, Math.floor((room / 794) * 100) / 100)) : 0.8; } catch { return 0.8; } }); // small screens start zoomed to fit the page
+  const [away, setAway] = useState(false); // phones: true once the page has been scrolled past, so a "back to editing" button can show
+  useEffect(() => { const f = () => setAway(innerWidth <= 900 && scrollY > 260); f(); addEventListener("scroll", f, { passive: true }); addEventListener("resize", f); return () => { removeEventListener("scroll", f); removeEventListener("resize", f); }; }, []);
   const [guides, setGuides] = useState({ x: [], y: [] }), [live, setLive] = useState(null), [drag, setDrag] = useState(null), [hover, setHover] = useState(null);
   const fileRef = useRef(), pdfRef = useRef(), edRef = useRef(), pageRef = useRef();
   const [imp, setImp] = useState(null), [notice, setNotice] = useState(null), [busy, setBusy] = useState(""), [tab, setTab] = useState("score"), [roleMode, setRoleMode] = useState("auto"), [jd, setJd] = useState(""), [tailor, setTailor] = useState(false);
@@ -226,6 +228,7 @@ export default function App({ uid, rid, storageKey, title, onBack }) {
             <b>{e.type === "frame" ? "▤" : e.type === "text" ? "T" : "▭"}</b>{e.type === "frame" ? e.name : e.type === "text" ? (e.text.replace(/\s+/g, " ").slice(0, 24) || "Empty text") : e.h <= 6 ? "Line" : "Shape"}</div>))}</div></div>
       </aside>
 
+      {away && <button className="to-page no-print" onClick={() => document.querySelector(".app .stage")?.scrollIntoView({ behavior: "smooth", block: "start" })} title="Back to the page you are editing"><span aria-hidden="true">↑</span> Back to editing</button>}
       <div className="zbar no-print">
         <button onClick={() => setZ((v) => Math.max(0.3, +(v - 0.1).toFixed(1)))} aria-label="Zoom out" title="Zoom out">−</button><span>{Math.round(z * 100)}%</span><button onClick={() => setZ((v) => Math.min(1.5, +(v + 0.1).toFixed(1)))} aria-label="Zoom in" title="Zoom in">+</button>
         <i /><span className="pg">{pages} page{pages > 1 ? "s" : ""}</span>
