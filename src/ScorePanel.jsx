@@ -1,5 +1,6 @@
 import Engine from "./engine.js";
 
+export const scoreTone = (n) => (n >= 75 ? "good" : n >= 50 ? "mid" : "low");
 const LEVEL = { high: "Fix", medium: "Improve", low: "Tip", good: "Good" };
 
 export default function ScorePanel({ r, roles, autoTitle, fromText, hasRole, roleMode, setRoleMode, onAdd, onFocus, onTailor }) {
@@ -11,8 +12,8 @@ export default function ScorePanel({ r, roles, autoTitle, fromText, hasRole, rol
           <select value={roleMode} onChange={(e) => setRoleMode(e.target.value)}>
             <option value="auto">Auto ({autoTitle ? autoTitle + (fromText ? ", from your text" : "") : "none detected"})</option>
             {Engine.listRoles().map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</select></label>
-        <div className="sh"><div className="ring" style={{ "--p": r.total }}><span>{r.total}</span><small>out of 100</small></div>
-          <div className="gr">{label}</div><div className="mu">{hasRole ? "for " + r.roleTitle : "general review, no target role"}</div></div>
+        <div className="sh"><div className={"ring " + scoreTone(r.total)} style={{ "--p": r.total }}><span>{r.total}</span><small>out of 100</small></div>
+          <div className={"gr " + scoreTone(r.total)}>{label}</div><div className="mu">{hasRole ? "for " + r.roleTitle : "general review, no target role"}</div></div>
         {r.breakdown.map((b) => (
           <div className="br" key={b.label}><div><span>{b.label}</span><b>{b.score}/{b.max}</b></div>
             <u><i style={{ width: (b.score / b.max) * 100 + "%", background: b.score / b.max < 0.75 ? "#D98A0B" : "#1F9D6B" }} /></u></div>))}
