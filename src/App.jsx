@@ -233,6 +233,7 @@ export default function App({ uid, rid, storageKey, title, onBack }) {
         <button className="del" onClick={remove} title="Delete the selected element">Delete</button>
         {cur.type !== "frame" && <button onClick={dupe} title="Make a copy of the selected element">Duplicate</button>}
         <button className="go" onClick={() => { setTab("design"); document.querySelector(".app .right")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} title="Open the Design panel for the selected element">Design ↓</button>
+        <button onClick={() => document.querySelector(".app .lcard")?.scrollIntoView({ behavior: "smooth", block: "start" })} title="Jump to the Layers list">Layers ↓</button>
         <button className="x" onClick={() => setSel(null)} aria-label="Deselect" title="Deselect">✕</button>
       </div>}
       {away && <button className="to-page no-print" onClick={() => document.querySelector(".app .stage")?.scrollIntoView({ behavior: "smooth", block: "start" })} title="Back to the page you are editing"><span aria-hidden="true">↑</span> Back to editing</button>}
