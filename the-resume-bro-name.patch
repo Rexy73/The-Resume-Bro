@@ -1,0 +1,113 @@
+diff --git a/index.html b/index.html
+index 2b285d4..08ac056 100644
+--- a/index.html
++++ b/index.html
+@@ -3,15 +3,15 @@
+ <head>
+   <meta charset="UTF-8" />
+   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+-  <meta name="description" content="Resume Bro: a Figma-style resume editor. Drag and drop sections, import a PDF, Word file or scan, and see a live ATS score. Everything stays in your browser." />
++  <meta name="description" content="The Resume Bro: a Figma-style resume editor. Drag and drop sections, import a PDF, Word file or scan, and see a live ATS score. Everything stays in your browser." />
+   <meta name="theme-color" content="#4B3FFF" />
+   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+   <script>try{document.documentElement.dataset.theme=localStorage.getItem("rb-theme")||"dark"}catch(e){}</script>
+-  <title>Resume Bro — drag-and-drop resume editor with live ATS score</title>
++  <title>The Resume Bro — drag-and-drop resume editor with live ATS score</title>
+ </head>
+ <body>
+   <div id="root"></div>
+-  <noscript>Resume Bro needs JavaScript to run. Everything happens in your browser; nothing is uploaded.</noscript>
++  <noscript>The Resume Bro needs JavaScript to run. Everything happens in your browser; nothing is uploaded.</noscript>
+   <script type="module" src="/src/main.jsx"></script>
+ </body>
+ </html>
+diff --git a/package.json b/package.json
+index e364b2c..0a092e2 100644
+--- a/package.json
++++ b/package.json
+@@ -26,5 +26,5 @@
+   "engines": {
+     "node": ">=18"
+   },
+-  "description": "Resume Bro: drag-and-drop resume editor with PDF/Word/scan import and a live ATS score (runs entirely in the browser)."
++  "description": "The Resume Bro: drag-and-drop resume editor with PDF/Word/scan import and a live ATS score (runs entirely in the browser)."
+ }
+diff --git a/src/App.jsx b/src/App.jsx
+index 6d019d0..8840996 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -183,7 +183,7 @@ export default function App({ uid, rid, storageKey, title, onBack }) {
+     setBusy("");
+   };
+   const exportJson = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(els, null, 2)], { type: "application/json" })); a.download = "resume.json"; a.click(); };
+-  const importJson = async (f) => { try { const v = JSON.parse(await f.text()); if (!Array.isArray(v)) throw 0; const ok = v.filter((e) => e && e.id && e.type && isFinite(e.x)); doc.set(ok); setSel(null); } catch { alert("That file is not a Resume Bro backup."); } };
++  const importJson = async (f) => { try { const v = JSON.parse(await f.text()); if (!Array.isArray(v)) throw 0; const ok = v.filter((e) => e && e.id && e.type && isFinite(e.x)); doc.set(ok); setSel(null); } catch { alert("That file is not a backup from The Resume Bro."); } };
+ 
+   const P = ({ k, label, step = 1, off }) => (
+     <label className={"f" + (off ? " off" : "")} title={FIELD_HINTS[k] || label}><span>{label}</span>
+@@ -194,7 +194,7 @@ export default function App({ uid, rid, storageKey, title, onBack }) {
+   return (
+     <div className="app">
+       <header className="top no-print">
+-        <div className="logo">RB</div>
++        <div className="logo" title="The Resume Bro" aria-label="The Resume Bro">RB</div>
+         {onBack && <button className="back" onClick={onBack} title="Back to your dashboard (your work is saved automatically)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>Dashboard</button>}
+         <div className="doc"><b>{title || "Resume"}</b><span className="saved" title="Changes are saved automatically in this browser"><i />Saved</span></div><div className="sp" />
+         <button className={"pill " + (report.total >= 75 ? "good" : report.total >= 50 ? "mid" : "low")} onClick={() => { setSel(null); setTab("score"); }} title="Your ATS score out of 100. Click to see the breakdown and suggestions"><i className="dot" />ATS {report.total}</button>
+diff --git a/src/AuthScreen.jsx b/src/AuthScreen.jsx
+index 41c5672..6b49869 100644
+--- a/src/AuthScreen.jsx
++++ b/src/AuthScreen.jsx
+@@ -32,6 +32,7 @@ export default function AuthScreen({ onGuest }) {
+     <div className="auth">
+       <aside className="auth-brand">
+         <div className="logo big">RB</div>
++        <div className="brand-name">The Resume Bro</div>
+         <h1>Build a resume that gets past the ATS.</h1>
+         <ul>
+           <li><b>Drag &amp; drop editor</b> Design it like in Figma, or import your old resume.</li>
+diff --git a/src/Dashboard.jsx b/src/Dashboard.jsx
+index 26ee595..29bf4f3 100644
+--- a/src/Dashboard.jsx
++++ b/src/Dashboard.jsx
+@@ -22,7 +22,7 @@ export default function Dashboard({ user, onOpen, onSignOut }) {
+   return (
+     <div className="dash">
+       <header className="top">
+-        <div className="logo">RB</div><b>Resume Bro</b><div className="sp" />
++        <div className="logo">RB</div><b>The Resume Bro</b><div className="sp" />
+         <button onClick={flip} title="Switch between light and dark theme">{theme === "dark" ? "☀ Light" : "☾ Dark"}</button>
+         <div className="who" title={user.email || ""}>
+           {user.photoURL ? <img src={user.photoURL} alt="" referrerPolicy="no-referrer" /> : <span className="av">{first[0].toUpperCase()}</span>}
+diff --git a/src/ImportNotice.jsx b/src/ImportNotice.jsx
+index 35e35bf..42c4e27 100644
+--- a/src/ImportNotice.jsx
++++ b/src/ImportNotice.jsx
+@@ -8,7 +8,7 @@ export default function ImportNotice({ name, reason, onClose, onScratch }) {
+       <div className="dh"><h3 id="nt-h">This doesn’t look like a resume</h3><button onClick={onClose} title="Close this window">Close</button></div>
+       <p className="nt-file" title={name}>{name}</p>
+       <p>This file was not imported. {reason}</p>
+-      <p>Resume Bro only imports resumes (PDF, Word or a scan of one).</p>
++      <p>The Resume Bro only imports resumes (PDF, Word or a scan of one).</p>
+       <p className="warn">If this is a resume, the resume you added is very incomplete. Consider starting from the beginning instead.</p>
+       <div className="row nt-act"><button className="pri2" onClick={onScratch} title="Open the template picker and build your resume from scratch">Start from scratch</button></div>
+     </div></div>);
+diff --git a/src/resumeCheck.js b/src/resumeCheck.js
+index 95c9316..c6ff9a1 100644
+--- a/src/resumeCheck.js
++++ b/src/resumeCheck.js
+@@ -1,4 +1,4 @@
+-/* Decides whether an imported file looks like a resume. Resume Bro only imports resumes, so reports,
++/* Decides whether an imported file looks like a resume. The Resume Bro only imports resumes, so reports,
+    assignments, papers and books are turned away before they reach the editor.
+    Pure function: takes the imported elements, returns { ok, reason }. */
+ const HEAD = /^(?:professional |work |technical |core |key )?(?:summary|profile|objective|career objective|about me|experience|work experience|employment(?: history)?|internships?|projects?|academic projects?|education|academics|skills|technical skills|certifications?|achievements?|awards?|languages|interests|publications|volunteer(?:ing)?(?: experience)?|references|training|strengths|extracurricular(?:s| activities)?)$/i;
+diff --git a/src/styles.css b/src/styles.css
+index c344cdd..9a458c6 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -215,3 +215,4 @@ button.tc:hover{border-color:var(--sel);background:var(--violet-bg)}.tc b{font-s
+ .nt-dlg{width:480px;display:flex;flex-direction:column;gap:10px}.nt-dlg .dh{margin-bottom:0}.nt-dlg p{margin:0;font-size:13.5px;line-height:1.55}
+ .nt-file{font-weight:700;color:var(--mute);font-size:12.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .nt-act{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}.nt-act button{padding:7px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-weight:600}
++.brand-name{font-size:20px;font-weight:800;letter-spacing:-.3px;margin:-4px 0 10px}

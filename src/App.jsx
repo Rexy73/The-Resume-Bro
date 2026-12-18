@@ -127,7 +127,7 @@ export default function App({ uid, rid, storageKey, title, onBack }) {
       }
     };
     const up = () => {
-      removeEventListener("pointermove", mv); removeEventListener("pointerup", up);
+      removeEventListener("pointermove", mv); removeEventListener("pointerup", up); removeEventListener("pointercancel", up);
       setGuides({ x: [], y: [] }); setHover(null); setDrag(null);
       if (!started || mode !== "move" || !last) return;
       const { n, t, px, py } = last;
@@ -137,7 +137,7 @@ export default function App({ uid, rid, storageKey, title, onBack }) {
         doc.set((a) => { const b = a.filter((x) => x.id !== o.id), me = { ...a.find((x) => x.id === o.id), p: t.id }; b.splice(before ? b.findIndex((x) => x.id === before.id) : b.length, 0, me); return b; }, false);
       } else if (o.p) patch(o.id, { p: undefined, x: Math.round(n.x), y: Math.round(n.y) }, false); // dragged out: becomes free
     };
-    addEventListener("pointermove", mv); addEventListener("pointerup", up);
+    addEventListener("pointermove", mv); addEventListener("pointerup", up); addEventListener("pointercancel", up); // pointercancel: the browser took the touch over to scroll
   }
 
   const add = (kind) => {

@@ -1,0 +1,21 @@
+diff --git a/src/App.jsx b/src/App.jsx
+index c65a52f..99473b6 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -149,6 +149,7 @@ export default function App({ uid, rid, storageKey, title, onBack }) {
+       : { ...base, type: "rect", w: 180, h: 80, bg: "#E3F1F2" };
+     doc.set((a) => [...a, el]); setSel(el.id);
+   };
++  const showPanel = () => { if (innerWidth <= 900) setTimeout(() => document.querySelector(".app .right")?.scrollIntoView({ block: "start" }), 30); }; // phones: the two tabs differ in length, so go to the top of the panel after switching
+   const remove = () => { if (!sel) return; const ids = new Set([sel, ...descendants(els, sel)]); doc.set((a) => a.filter((e) => !ids.has(e.id))); setSel(null); };
+   const dupe = () => { if (!cur || cur.type === "frame") return; const c = { ...els.find((e) => e.id === sel), id: nid() }; if (!c.p) { c.x += 16; c.y += 16; } doc.set((a) => { const i = a.findIndex((e) => e.id === sel), b = [...a]; b.splice(i + 1, 0, c); return b; }); setSel(c.id); };
+   const order = (d) => doc.set((a) => { const me = a.find((e) => e.id === sel), sib = a.map((e, i) => [e, i]).filter(([e]) => e.p === me.p), k = sib.findIndex(([e]) => e.id === sel), t = sib[k + d]; if (!t) return a; const b = [...a], i = a.indexOf(me); [b[i], b[t[1]]] = [b[t[1]], b[i]]; return b; });
+@@ -270,7 +271,7 @@ export default function App({ uid, rid, storageKey, title, onBack }) {
+       </main>
+ 
+       <aside className="right no-print"><div className="panel">
+-        <div className="tabs"><button className={tab === "score" ? "on" : ""} onClick={() => setTab("score")} title="Live ATS score, suggestions and in-demand skills">Score</button><button className={tab === "design" ? "on" : ""} onClick={() => setTab("design")} title="Position, size, colour and arrange the selected element">Design</button></div>
++        <div className="tabs"><button className={tab === "score" ? "on" : ""} onClick={() => { setTab("score"); showPanel(); }} title="Live ATS score, suggestions and in-demand skills">Score</button><button className={tab === "design" ? "on" : ""} onClick={() => { setTab("design"); showPanel(); }} title="Position, size, colour and arrange the selected element">Design</button></div>
+         {tab === "score" ? <ScorePanel r={report} roles={roles} autoTitle={autoTitle} fromText={!!stated} hasRole={roleMode !== "auto" || !!autoId} roleMode={roleMode} setRoleMode={setRoleMode} onAdd={addSkill} onFocus={focusText} onTailor={() => setTailor(true)} /> : !cur ? <p className="mu pad"><b>Sections auto-layout.</b> Text grows, everything below moves down.<br /><br />Drag an element into a section or between items to reorder; drag it out to set it free. Grab a section by its name tag. Select a section, then Add, to put new items inside it.<br /><br />Ctrl+Z undo · Ctrl+D duplicate · Delete remove · Arrows nudge (inside a section they reorder).</p> : <>
+           {cur.type === "frame" && <label className="f name"><span>Name</span><input value={cur.name} onChange={(e) => patch(sel, { name: e.target.value })} /></label>}
+           <h3>{cur.p ? "Size · positioned by section" : "Position & size"}</h3>

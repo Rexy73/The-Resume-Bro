@@ -1,0 +1,45 @@
+diff --git a/src/Start.jsx b/src/Start.jsx
+index 56be4d7..50f2c1e 100644
+--- a/src/Start.jsx
++++ b/src/Start.jsx
+@@ -17,11 +17,15 @@ export default function Start({ first, onPick, onImport, onBackup, onClose }) {
+   useEffect(() => { const k = (e) => e.key === "Escape" && onClose(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [onClose]);
+   return (
+     <div className="ov no-print"><div className="dlg st">
+-      <h2>{first ? "Start your resume" : "New resume"}</h2>
+-      <p className="mu">{first ? "Pick a layout, or bring in a resume you already have. Everything stays in your browser, and you can change anything later." : "This replaces the resume on the page. You can undo it with Ctrl+Z."}</p>
+-      <div className="tcs">{TEMPLATES.map((t) => (
++      <div className="st-hd">
++        <div className="t"><h2>{first ? "Start your resume" : "New resume"}</h2>
++          <p className="mu">{first ? "Pick a layout, or bring in a resume you already have. Everything stays in your browser, and you can change anything later." : "This replaces the resume on the page. You can undo it with Ctrl+Z."}</p></div>
++        <div className="skipw">{first && <span className="hint">Start from Scratch</span>}
++          <button className="skip" onClick={onClose} title={first ? "Skip and start with a blank page" : "Close without changing your resume"}>{first ? "Skip" : "Cancel"} <span aria-hidden="true">✕</span></button></div>
++      </div>
++      <div className="st-body"><div className="tcs">{TEMPLATES.map((t) => (
+         <button key={t.id} className="tc" onClick={() => onPick(t.id)} title={"Start with the " + t.name + " layout"}><div className="wire">{WIRE[t.id]}</div><b>{t.name}</b><span>{t.desc}</span></button>))}
+-        <div className="tc how"><b>How it works</b><span>Drag text into sections and they reflow.<br />Click any text to edit it; the Score tab updates live.<br />Tailor to job matches a posting.</span></div></div>
+-      <div className="stf"><button onClick={onImport} title="Choose a PDF, Word file or scanned image of your resume">Import a PDF, Word file or scan…</button><button onClick={onBackup} title="Open a .json backup you saved with the Backup button">Open a backup (.json)</button><span className="sp" /><button onClick={onClose} title={first ? "Skip and start with a blank page" : "Close without changing your resume"}>{first ? "Skip" : "Cancel"}</button></div>
++        <div className="tc how"><b>How it works</b><span>Drag text into sections and they reflow.<br />Click any text to edit it; the Score tab updates live.<br />Tailor to job matches a posting.</span></div></div></div>
++      <div className="stf"><button onClick={onImport} title="Choose a PDF, Word file or scanned image of your resume">Import a PDF, Word file or scan…</button><button onClick={onBackup} title="Open a .json backup you saved with the Backup button">Open a backup (.json)</button></div>
+     </div></div>);
+ }
+diff --git a/src/styles.css b/src/styles.css
+index 4dc0c79..d9ead62 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -198,3 +198,15 @@ button.tc:hover{border-color:var(--sel);background:var(--violet-bg)}.tc b{font-s
+ .gr.mid{color:var(--amber-ink)}.gr.low{color:var(--red-ink)}
+ .top .pill.mid{background:var(--amber-bg);border-color:#E3B05C;color:var(--amber-ink)}
+ .top .pill.low{background:var(--red-bg);border-color:var(--red-ink);color:var(--red-ink)}
++
++/* start dialog: fixed header with a prominent Skip, scrolling body */
++.dlg.st{padding:0;display:flex;flex-direction:column;overflow:hidden;max-height:88vh}
++.st-hd{display:flex;align-items:flex-start;gap:16px;padding:20px 20px 14px;border-bottom:1px solid var(--line);background:var(--surface);flex:none}
++.st-hd .t{flex:1}.st-hd h2{margin:0 0 4px}.st-hd .mu{margin:0}
++.skipw{flex:none;display:flex;align-items:center;gap:12px}
++.hint{color:var(--mute);font-size:13px;font-weight:600}.hint::after{content:" \2192";color:var(--sel)}
++.st-hd .skip{padding:9px 20px;border:0;border-radius:9px;background:var(--sel);color:#fff;font-weight:700;font-size:14px;box-shadow:0 2px 10px rgba(108,92,255,.45);display:flex;align-items:center;gap:6px}
++.st-hd .skip:hover{filter:brightness(1.1)}
++.st-body{overflow:auto;padding:16px 20px;flex:1}
++.st .stf{padding:12px 20px 16px;margin:0;border-top:1px solid var(--line);flex:none}
++@media(max-width:640px){.st-hd{flex-direction:column}.skipw{align-self:flex-end}}

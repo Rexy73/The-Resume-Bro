@@ -1,0 +1,39 @@
+diff --git a/src/App.jsx b/src/App.jsx
+index 808163d..1a9f0ab 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -198,7 +198,7 @@ export default function App({ uid, rid, storageKey, title, onBack }) {
+         <Logo />
+         {onBack && <button className="back" onClick={onBack} title="Back to your dashboard (your work is saved automatically)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>Dashboard</button>}
+         <div className="doc"><b>{title || "Resume"}</b><span className="saved" title="Changes are saved automatically in this browser"><i />Saved</span></div><div className="sp" />
+-        <button className={"pill " + (report.total >= 75 ? "good" : report.total >= 50 ? "mid" : "low")} onClick={() => { setSel(null); setTab("score"); }} title="Your ATS score out of 100. Click to see the breakdown and suggestions"><i className="dot" />ATS {report.total}</button>
++        <button className={"pill " + (report.total >= 75 ? "good" : report.total >= 50 ? "mid" : "low")} onClick={() => { setSel(null); setTab("score"); if (innerWidth <= 900) document.querySelector(".app .right")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} title="Your ATS score out of 100. Click to see the breakdown and suggestions"><i className="dot" />ATS {report.total}</button>
+         <button className="vio" onClick={() => setTailor(true)} title="Paste a job description to see which of its skills your resume is missing">Tailor to job</button>
+         <div className="fgrp">
+           <button onClick={() => setStart("new")} title="Start a new resume from a template, or import one (replaces the current page; undo with Ctrl+Z)">New</button>
+diff --git a/src/styles.css b/src/styles.css
+index aa13575..2215cdc 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -246,8 +246,8 @@ button.tc:hover{border-color:var(--sel);background:var(--violet-bg)}.tc b{font-s
+   .palette{order:1;position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:30;width:auto;max-width:calc(100vw - 16px);display:flex;align-items:center;gap:2px;padding:6px;border-radius:22px;overflow-x:auto}
+   .palette button{width:44px;height:48px;flex:none}.palette hr{width:1px;height:28px;margin:0 4px;flex:none}
+   .stage{order:2;height:70vh;min-height:360px;padding:12px 12px 24px;margin:0 8px;border-radius:16px}
+-  .zbar{left:50%;bottom:84px;white-space:nowrap}.zbar span{white-space:nowrap}
+-  .app .right{order:3;padding:12px 8px}
++  .zbar{position:static;transform:none;order:1;align-self:center;margin:4px 0 10px;white-space:nowrap;box-shadow:none}.zbar span{white-space:nowrap}
++  .app .right{order:3;padding:12px 8px;scroll-margin-top:170px}
+   .lcard{order:4;margin:0 8px;width:auto}
+   .app .top .doc b{max-width:none}.app .top .saved{font-size:11.5px}
+   .layers{max-height:240px;overflow:auto}
+diff --git a/src/tooltip.js b/src/tooltip.js
+index 98ca35d..4f89cc4 100644
+--- a/src/tooltip.js
++++ b/src/tooltip.js
+@@ -1,5 +1,6 @@
+ // Styled hover hints. Any element with a title="" gets an instant tooltip that follows the light/dark theme.
+ export function initTooltips() {
++  if (matchMedia("(hover: none)").matches) return; // touch screens fake a hover on tap, which left tips stuck on screen
+   const tip = document.createElement("div");
+   tip.id = "rb-tip";
+   tip.setAttribute("role", "tooltip");

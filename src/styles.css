@@ -235,6 +235,7 @@ button.tc:hover{border-color:var(--sel);background:var(--violet-bg)}.tc b{font-s
   .stage{padding:20px 16px 90px}
 }
 @media screen and (max-width:900px){
+  html,body,#root{height:auto;min-height:100%}body{overflow:visible} /* body{overflow:hidden} stopped fingers from scrolling the taller phone layout */
   .app{display:flex;flex-direction:column;height:auto;min-height:100vh;padding-bottom:92px}
   .app .top{order:0;padding:10px 12px;gap:8px;position:sticky;top:0;z-index:25;background:var(--chrome)}
   .app .top .sp{display:none}
@@ -283,4 +284,10 @@ button.tc:hover{border-color:var(--sel);background:var(--violet-bg)}.tc b{font-s
   .selbar .go{background:var(--sel);color:#fff}
   .selbar .x{width:38px;padding:0}
   .to-page{bottom:142px}
+}
+
+/* touch screens: swiping over an unselected element scrolls the page; tap an element first, then drag it */
+@media (hover:none) and (max-width:900px){
+  .el{touch-action:pan-y pinch-zoom}
+  .el.on,.el.on .h,.h{touch-action:none}
 }

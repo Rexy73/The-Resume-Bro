@@ -1,0 +1,44 @@
+diff --git a/src/App.jsx b/src/App.jsx
+index 99473b6..7764be0 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -127,7 +127,7 @@ export default function App({ uid, rid, storageKey, title, onBack }) {
+       }
+     };
+     const up = () => {
+-      removeEventListener("pointermove", mv); removeEventListener("pointerup", up);
++      removeEventListener("pointermove", mv); removeEventListener("pointerup", up); removeEventListener("pointercancel", up);
+       setGuides({ x: [], y: [] }); setHover(null); setDrag(null);
+       if (!started || mode !== "move" || !last) return;
+       const { n, t, px, py } = last;
+@@ -137,7 +137,7 @@ export default function App({ uid, rid, storageKey, title, onBack }) {
+         doc.set((a) => { const b = a.filter((x) => x.id !== o.id), me = { ...a.find((x) => x.id === o.id), p: t.id }; b.splice(before ? b.findIndex((x) => x.id === before.id) : b.length, 0, me); return b; }, false);
+       } else if (o.p) patch(o.id, { p: undefined, x: Math.round(n.x), y: Math.round(n.y) }, false); // dragged out: becomes free
+     };
+-    addEventListener("pointermove", mv); addEventListener("pointerup", up);
++    addEventListener("pointermove", mv); addEventListener("pointerup", up); addEventListener("pointercancel", up); // pointercancel: the browser took the touch over to scroll
+   }
+ 
+   const add = (kind) => {
+diff --git a/src/styles.css b/src/styles.css
+index 8975198..e62d0af 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -235,6 +235,7 @@ button.tc:hover{border-color:var(--sel);background:var(--violet-bg)}.tc b{font-s
+   .stage{padding:20px 16px 90px}
+ }
+ @media screen and (max-width:900px){
++  html,body,#root{height:auto;min-height:100%}body{overflow:visible} /* body{overflow:hidden} stopped fingers from scrolling the taller phone layout */
+   .app{display:flex;flex-direction:column;height:auto;min-height:100vh;padding-bottom:92px}
+   .app .top{order:0;padding:10px 12px;gap:8px;position:sticky;top:0;z-index:25;background:var(--chrome)}
+   .app .top .sp{display:none}
+@@ -284,3 +285,9 @@ button.tc:hover{border-color:var(--sel);background:var(--violet-bg)}.tc b{font-s
+   .selbar .x{width:38px;padding:0}
+   .to-page{bottom:142px}
+ }
++
++/* touch screens: swiping over an unselected element scrolls the page; tap an element first, then drag it */
++@media (hover:none) and (max-width:900px){
++  .el{touch-action:pan-y pinch-zoom}
++  .el.on,.el.on .h,.h{touch-action:none}
++}
