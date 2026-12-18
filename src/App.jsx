@@ -7,11 +7,12 @@ import { toResume, addSkillOp, setSummaryOp, statedRole } from "./extract.js";
 import ScorePanel from "./ScorePanel.jsx";
 import Tailor from "./Tailor.jsx";
 import { exportPdf } from "./pdfExport.js";
+import { saveMeta } from "./store.js";
 
-const W = 794, H = 1123, KEY = "rb-canvas-v2";
+const W = 794, H = 1123;
 const nid = () => "e" + Math.random().toString(36).slice(2, 9);
 const clone = (a) => JSON.parse(JSON.stringify(a));
-const load = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(v) && v.length) return v; } catch {} return make("blank"); };
+const load = (key) => { try { const v = JSON.parse(localStorage.getItem(key)); if (Array.isArray(v) && v.length) return v; } catch {} return make("blank"); };
 const HS = { nw: { top: 0, left: 0 }, ne: { top: 0, left: "100%" }, sw: { top: "100%", left: 0 }, se: { top: "100%", left: "100%" }, w: { top: "50%", left: 0 }, e: { top: "50%", left: "100%" }, s: { top: "100%", left: "50%" } };
 const ADD_HINTS = { text: "Add a text box", heading: "Add a heading", line: "Add a divider line", rect: "Add a coloured shape or block", section: "Add an auto-layout section that holds items and reflows them" };
 const FIELD_HINTS = { x: "Distance from the left edge of the page", y: "Distance from the top of the page", w: "Width", h: "Height", fs: "Font size", gap: "Space between items in this section", pad: "Space between the section edge and its items" };
@@ -27,25 +28,25 @@ function snap(n, others, z) {
 }
 
 /* Document with undo/redo. snapshot() records a restore point; set() edits. */
-function useDoc() {
-  const [els, setEls] = useState(load);
+function useDoc(key) {
+  const [els, setEls] = useState(() => load(key));
   const cur = useRef(els), past = useRef([]), fut = useRef([]);
   cur.current = els;
   const snapshot = () => { past.current.push(cur.current); if (past.current.length > 100) past.current.shift(); fut.current = []; };
   const set = (f, record = true) => { if (record) snapshot(); setEls(typeof f === "function" ? f(cur.current) : f); };
   const undo = () => { if (past.current.length) { fut.current.push(cur.current); setEls(past.current.pop()); } };
   const redo = () => { if (fut.current.length) { past.current.push(cur.current); setEls(fut.current.pop()); } };
-  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(els)); } catch {} }, [els]);
+  useEffect(() => { try { localStorage.setItem(key, JSON.stringify(els)); } catch {} }, [els]);
   return { els, set, snapshot, undo, redo };
 }
 
-export default function App() {
-  const doc = useDoc(), { els } = doc;
+export default function App({ uid, rid, storageKey, onBack }) {
+  const doc = useDoc(storageKey), { els } = doc;
   const [sel, setSel] = useState(null), [edit, setEdit] = useState(null), [z, setZ] = useState(0.8);
   const [guides, setGuides] = useState({ x: [], y: [] }), [live, setLive] = useState(null), [drag, setDrag] = useState(null), [hover, setHover] = useState(null);
   const fileRef = useRef(), pdfRef = useRef(), edRef = useRef(), pageRef = useRef();
   const [imp, setImp] = useState(null), [busy, setBusy] = useState(""), [tab, setTab] = useState("score"), [roleMode, setRoleMode] = useState("auto"), [jd, setJd] = useState(""), [tailor, setTailor] = useState(false);
-  const [start, setStart] = useState(() => { try { return localStorage.getItem(KEY) ? false : "first"; } catch { return "first"; } });
+  const [start, setStart] = useState(() => { try { return localStorage.getItem(storageKey) ? false : "first"; } catch { return "first"; } });
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || "light");
   const flipTheme = () => { const t = theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = t; try { localStorage.setItem("rb-theme", t); } catch {} setTheme(t); };
   const downloadPdf = async () => {
@@ -63,6 +64,8 @@ export default function App() {
   const resume = useMemo(() => toResume(view), [view]), roles = useMemo(() => Engine.predictRoles(resume), [resume]);
   const stated = useMemo(() => statedRole(resume), [resume]), autoId = stated || (roles.bestRole && roles.detectedSkills.length >= 2 ? roles.bestRole.id : null); // a single stray skill is not a signal
   const report = useMemo(() => Engine.evaluateResume(resume, roleMode === "auto" ? autoId || "frontend" : roleMode), [resume, autoId, roleMode]);
+  const firstRun = useRef(true);
+  useEffect(() => { if (uid) saveMeta(uid, rid, { name: resume.fullName || "", score: report.total }, !firstRun.current); firstRun.current = false; }, [els, report.total]); // eslint-disable-line
   const autoTitle = autoId && Engine.listRoles().find((x) => x.id === autoId).title;
   const addSkill = (name) => doc.set((a) => addSkillOp(a, name, nid)), useSummary = (t) => { doc.set((a) => setSummaryOp(a, t, nid)); setTailor(false); };
   const focusText = (t) => { const e = view.find((x) => x.type === "text" && x.text.includes(t)); if (e) { setSel(e.id); setTab("design"); } };
@@ -187,7 +190,7 @@ export default function App() {
   return (
     <div className="app">
       <header className="top no-print">
-        <div className="logo">RB</div><b>Resume Bro</b><span className="mu">Canvas · {pages} page{pages > 1 ? "s" : ""}</span><div className="sp" />
+        <div className="logo">RB</div><b>Resume Bro</b>{onBack && <button onClick={onBack} title="Back to your dashboard (your work is saved automatically)">← Dashboard</button>}<span className="mu">Canvas · {pages} page{pages > 1 ? "s" : ""}</span><div className="sp" />
         <button className="pill" onClick={() => { setSel(null); setTab("score"); }} title="Your ATS score out of 100. Click to see the breakdown and suggestions">ATS {report.total}</button><button className="vio" onClick={() => setTailor(true)} title="Paste a job description to see which of its skills your resume is missing">Tailor to job</button>
         <button onClick={doc.undo} title="Undo the last change (Ctrl+Z)">Undo</button><button onClick={doc.redo} title="Redo the change you undid (Ctrl+Shift+Z)">Redo</button>
         <span className="zoom"><button onClick={() => setZ((v) => Math.max(0.3, +(v - 0.1).toFixed(1)))} title="Zoom out">−</button>{Math.round(z * 100)}%<button onClick={() => setZ((v) => Math.min(1.5, +(v + 0.1).toFixed(1)))} title="Zoom in">+</button></span>
