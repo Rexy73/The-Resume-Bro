@@ -228,6 +228,12 @@ export default function App({ uid, rid, storageKey, title, onBack }) {
             <b>{e.type === "frame" ? "▤" : e.type === "text" ? "T" : "▭"}</b>{e.type === "frame" ? e.name : e.type === "text" ? (e.text.replace(/\s+/g, " ").slice(0, 24) || "Empty text") : e.h <= 6 ? "Line" : "Shape"}</div>))}</div></div>
       </aside>
 
+      {cur && <div className="selbar no-print" role="toolbar" aria-label="Selected element">
+        <button className="del" onClick={remove} title="Delete the selected element">Delete</button>
+        {cur.type !== "frame" && <button onClick={dupe} title="Make a copy of the selected element">Duplicate</button>}
+        <button className="go" onClick={() => { setTab("design"); document.querySelector(".app .right")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} title="Open the Design panel for the selected element">Design ↓</button>
+        <button className="x" onClick={() => setSel(null)} aria-label="Deselect" title="Deselect">✕</button>
+      </div>}
       {away && <button className="to-page no-print" onClick={() => document.querySelector(".app .stage")?.scrollIntoView({ behavior: "smooth", block: "start" })} title="Back to the page you are editing"><span aria-hidden="true">↑</span> Back to editing</button>}
       <div className="zbar no-print">
         <button onClick={() => setZ((v) => Math.max(0.3, +(v - 0.1).toFixed(1)))} aria-label="Zoom out" title="Zoom out">−</button><span>{Math.round(z * 100)}%</span><button onClick={() => setZ((v) => Math.min(1.5, +(v + 0.1).toFixed(1)))} aria-label="Zoom in" title="Zoom in">+</button>
