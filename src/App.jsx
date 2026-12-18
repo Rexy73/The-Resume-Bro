@@ -13,6 +13,8 @@ const nid = () => "e" + Math.random().toString(36).slice(2, 9);
 const clone = (a) => JSON.parse(JSON.stringify(a));
 const load = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(v) && v.length) return v; } catch {} return make("blank"); };
 const HS = { nw: { top: 0, left: 0 }, ne: { top: 0, left: "100%" }, sw: { top: "100%", left: 0 }, se: { top: "100%", left: "100%" }, w: { top: "50%", left: 0 }, e: { top: "50%", left: "100%" }, s: { top: "100%", left: "50%" } };
+const ADD_HINTS = { text: "Add a text box", heading: "Add a heading", line: "Add a divider line", rect: "Add a coloured shape or block", section: "Add an auto-layout section that holds items and reflows them" };
+const FIELD_HINTS = { x: "Distance from the left edge of the page", y: "Distance from the top of the page", w: "Width", h: "Height", fs: "Font size", gap: "Space between items in this section", pad: "Space between the section edge and its items" };
 const CUR = { nw: "nwse-resize", se: "nwse-resize", ne: "nesw-resize", sw: "nesw-resize", w: "ew-resize", e: "ew-resize", s: "ns-resize" };
 
 /* Snap a free-moving box to page margins/centre and to other elements' edges + centres. */
@@ -177,7 +179,7 @@ export default function App() {
   const importJson = async (f) => { try { const v = JSON.parse(await f.text()); if (!Array.isArray(v)) throw 0; const ok = v.filter((e) => e && e.id && e.type && isFinite(e.x)); doc.set(ok); setSel(null); } catch { alert("That file is not a Resume Bro backup."); } };
 
   const P = ({ k, label, step = 1, off }) => (
-    <label className={"f" + (off ? " off" : "")}><span>{label}</span>
+    <label className={"f" + (off ? " off" : "")} title={FIELD_HINTS[k] || label}><span>{label}</span>
       <input type="number" step={step} disabled={off} value={Math.round((cur[k] ?? 0) * 10) / 10} onChange={(e) => patch(sel, { [k]: +e.target.value })} /></label>);
   const rows = []; const walk = (p, d) => view.filter((e) => (e.p && byId.has(e.p) ? e.p : undefined) === p).forEach((e) => { rows.push([e, d]); if (e.type === "frame") walk(e.id, d + 1); }); walk(undefined, 0);
   const ordered = [...view.filter((e) => e.type === "frame"), ...view.filter((e) => e.type !== "frame")];
@@ -186,19 +188,19 @@ export default function App() {
     <div className="app">
       <header className="top no-print">
         <div className="logo">RB</div><b>Resume Bro</b><span className="mu">Canvas · {pages} page{pages > 1 ? "s" : ""}</span><div className="sp" />
-        <button className="pill" onClick={() => { setSel(null); setTab("score"); }} title="Open the score panel">ATS {report.total}</button><button className="vio" onClick={() => setTailor(true)}>Tailor to job</button>
-        <button onClick={doc.undo} title="Ctrl+Z">Undo</button><button onClick={doc.redo} title="Ctrl+Shift+Z">Redo</button>
-        <span className="zoom"><button onClick={() => setZ((v) => Math.max(0.3, +(v - 0.1).toFixed(1)))}>−</button>{Math.round(z * 100)}%<button onClick={() => setZ((v) => Math.min(1.5, +(v + 0.1).toFixed(1)))}>+</button></span>
-        <button onClick={flipTheme} title="Switch light / dark theme">{theme === "dark" ? "☀ Light" : "☾ Dark"}</button><button onClick={() => setStart("new")}>New</button>
-        <button onClick={() => pdfRef.current.click()} disabled={!!busy}>{busy || "Import"}</button><button onClick={() => fileRef.current.click()}>Restore</button><button onClick={exportJson}>Backup</button>
-        <button onClick={() => { setSel(null); setTimeout(print, 50); }} title="Browser print dialog (full Unicode)">Print</button><button className="pri" onClick={downloadPdf} disabled={!!busy}>Download PDF</button>
+        <button className="pill" onClick={() => { setSel(null); setTab("score"); }} title="Your ATS score out of 100. Click to see the breakdown and suggestions">ATS {report.total}</button><button className="vio" onClick={() => setTailor(true)} title="Paste a job description to see which of its skills your resume is missing">Tailor to job</button>
+        <button onClick={doc.undo} title="Undo the last change (Ctrl+Z)">Undo</button><button onClick={doc.redo} title="Redo the change you undid (Ctrl+Shift+Z)">Redo</button>
+        <span className="zoom"><button onClick={() => setZ((v) => Math.max(0.3, +(v - 0.1).toFixed(1)))} title="Zoom out">−</button>{Math.round(z * 100)}%<button onClick={() => setZ((v) => Math.min(1.5, +(v + 0.1).toFixed(1)))} title="Zoom in">+</button></span>
+        <button onClick={flipTheme} title="Switch between light and dark theme">{theme === "dark" ? "☀ Light" : "☾ Dark"}</button><button onClick={() => setStart("new")} title="Start a new resume from a template, or import one (replaces the current page; undo with Ctrl+Z)">New</button>
+        <button onClick={() => pdfRef.current.click()} disabled={!!busy} title="Import an existing resume: PDF, Word (.docx) or a scan/photo (PNG, JPG, WebP)">{busy || "Import"}</button><button onClick={() => fileRef.current.click()} title="Restore a resume from a backup file (.json) you saved earlier">Restore</button><button onClick={exportJson} title="Save an editable backup (.json) you can Restore later">Backup</button>
+        <button onClick={() => { setSel(null); setTimeout(print, 50); }} title="Open the browser print dialog (also lets you save as PDF; best for non-English text)">Print</button><button className="pri" onClick={downloadPdf} disabled={!!busy} title="Download your resume as a PDF file">Download PDF</button>
         <input ref={pdfRef} type="file" accept="application/pdf,.pdf,.docx,image/png,image/jpeg,image/webp,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden onChange={(e) => { const f = e.target.files[0]; e.target.value = ""; f && openFile(f); }} />
         <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={(e) => e.target.files[0] && importJson(e.target.files[0])} />
       </header>
 
       <aside className="left no-print">
         <h3>Add {cur && cur.type === "frame" ? <span className="mu">· into “{cur.name}”</span> : null}</h3>
-        <div className="adds">{[["text", "T  Text"], ["heading", "H  Heading"], ["line", "―  Line"], ["rect", "▭  Shape"], ["section", "▤  Section"]].map(([k, l]) => <button key={k} onClick={() => add(k)}>{l}</button>)}</div>
+        <div className="adds">{[["text", "T  Text"], ["heading", "H  Heading"], ["line", "―  Line"], ["rect", "▭  Shape"], ["section", "▤  Section"]].map(([k, l]) => <button key={k} onClick={() => add(k)} title={ADD_HINTS[k]}>{l}</button>)}</div>
         <h3>Layers</h3>
         <div className="layers">{rows.map(([e, d]) => (
           <div key={e.id} className={"layer" + (e.id === sel ? " on" : "")} style={{ paddingLeft: 8 + d * 14 }} onClick={() => setSel(e.id)}>
@@ -235,7 +237,7 @@ export default function App() {
       </main>
 
       <aside className="right no-print">
-        <div className="tabs"><button className={tab === "score" ? "on" : ""} onClick={() => setTab("score")}>Score</button><button className={tab === "design" ? "on" : ""} onClick={() => setTab("design")}>Design</button></div>
+        <div className="tabs"><button className={tab === "score" ? "on" : ""} onClick={() => setTab("score")} title="Live ATS score, suggestions and in-demand skills">Score</button><button className={tab === "design" ? "on" : ""} onClick={() => setTab("design")} title="Position, size, colour and arrange the selected element">Design</button></div>
         {tab === "score" ? <ScorePanel r={report} roles={roles} autoTitle={autoTitle} fromText={!!stated} hasRole={roleMode !== "auto" || !!autoId} roleMode={roleMode} setRoleMode={setRoleMode} onAdd={addSkill} onFocus={focusText} onTailor={() => setTailor(true)} /> : !cur ? <p className="mu pad"><b>Sections auto-layout.</b> Text grows, everything below moves down.<br /><br />Drag an element into a section or between items to reorder; drag it out to set it free. Grab a section by its name tag. Select a section, then Add, to put new items inside it.<br /><br />Ctrl+Z undo · Ctrl+D duplicate · Delete remove · Arrows nudge (inside a section they reorder).</p> : <>
           {cur.type === "frame" && <label className="f name"><span>Name</span><input value={cur.name} onChange={(e) => patch(sel, { name: e.target.value })} /></label>}
           <h3>{cur.p ? "Size · positioned by section" : "Position & size"}</h3>
@@ -245,19 +247,19 @@ export default function App() {
             <div className="grid"><P k="fs" label="Size" step={0.5} />
               <label className="f"><span>Weight</span><select value={cur.fw} onChange={(e) => patch(sel, { fw: +e.target.value })}><option value="400">Regular</option><option value="600">Semi</option><option value="700">Bold</option></select></label></div>
             <div className="grid"><label className="f"><span>Colour</span><input type="color" value={cur.color} onChange={(e) => patch(sel, { color: e.target.value })} /></label>
-              <div className="seg">{["left", "center", "right"].map((a) => <button key={a} className={cur.align === a ? "on" : ""} onClick={() => patch(sel, { align: a })}>{a[0].toUpperCase()}</button>)}</div></div></>}
+              <div className="seg">{["left", "center", "right"].map((a) => <button key={a} className={cur.align === a ? "on" : ""} onClick={() => patch(sel, { align: a })} title={"Align text " + a}>{a[0].toUpperCase()}</button>)}</div></div></>}
           {cur.type === "rect" && <><h3>Fill</h3><div className="grid"><label className="f"><span>Colour</span><input type="color" value={cur.bg} onChange={(e) => patch(sel, { bg: e.target.value })} /></label></div></>}
           {cur.type === "frame" && <>
             <h3>Auto layout</h3>
-            <div className="seg" style={{ marginBottom: 6 }}>{[["col", "Column ↓"], ["row", "Row →"]].map(([k, l]) => <button key={k} className={(cur.dir || "col") === k ? "on" : ""} onClick={() => patch(sel, { dir: k })}>{l}</button>)}</div>
+            <div className="seg" style={{ marginBottom: 6 }}>{[["col", "Column ↓"], ["row", "Row →"]].map(([k, l]) => <button key={k} className={(cur.dir || "col") === k ? "on" : ""} onClick={() => patch(sel, { dir: k })} title={k === "col" ? "Stack items top to bottom" : "Lay items out side by side"}>{l}</button>)}</div>
             <div className="grid"><P k="gap" label="Gap" /><P k="pad" label="Padding" /></div>
-            <div className="grid"><label className="f"><span>Fill</span><input type="color" value={cur.fill || "#ffffff"} onChange={(e) => patch(sel, { fill: e.target.value })} /></label><button className="mini" onClick={() => patch(sel, { fill: undefined })}>No fill</button></div></>}
+            <div className="grid"><label className="f"><span>Fill</span><input type="color" value={cur.fill || "#ffffff"} onChange={(e) => patch(sel, { fill: e.target.value })} /></label><button className="mini" onClick={() => patch(sel, { fill: undefined })} title="Remove the background colour from this section">No fill</button></div></>}
           <h3>Arrange</h3>
           <div className="row">
-            <button onClick={() => order(cur.p ? -1 : 1)}>{cur.p ? "Move up" : "Forward"}</button><button onClick={() => order(cur.p ? 1 : -1)}>{cur.p ? "Move down" : "Back"}</button>
-            {cur.type !== "frame" && <button onClick={dupe}>Duplicate</button>}
-            {cur.type !== "frame" ? <button onClick={wrap}>Wrap in section</button> : <button onClick={ungroup}>Ungroup</button>}
-            <button className="del" onClick={remove}>Delete</button>
+            <button onClick={() => order(cur.p ? -1 : 1)} title={cur.p ? "Move earlier within its section (Up arrow)" : "Bring in front of other elements"}>{cur.p ? "Move up" : "Forward"}</button><button onClick={() => order(cur.p ? 1 : -1)} title={cur.p ? "Move later within its section (Down arrow)" : "Send behind other elements"}>{cur.p ? "Move down" : "Back"}</button>
+            {cur.type !== "frame" && <button onClick={dupe} title="Make a copy of the selected element (Ctrl+D)">Duplicate</button>}
+            {cur.type !== "frame" ? <button onClick={wrap} title="Put this element inside a new auto-layout section">Wrap in section</button> : <button onClick={ungroup} title="Release the items inside and remove this section">Ungroup</button>}
+            <button className="del" onClick={remove} title="Delete the selected element (Delete key)">Delete</button>
           </div>
         </>}
       </aside>
@@ -269,7 +271,7 @@ export default function App() {
           <div>{imp.report.rows.map((r, i) => <div className="rw" key={i}><span>{r.label}</span><b className={r.ok ? "ok" : "wn"}>{r.ok ? "Found" : "Review"}</b></div>)}
             {imp.report.warnings.map((w, i) => <p className="warn" key={i}>{w}</p>)}
             <p className="mu" style={{ margin: "10px 0" }}>Your resume is rebuilt as sections you can drag, edit and restyle. Colours and exact fonts are not carried over. You can undo this import.</p>
-            <div className="row"><button className="pri2" onClick={() => { doc.set(imp.els); setSel(null); setImp(null); }}>Open in editor</button><button onClick={() => setImp(null)}>Cancel</button></div></div></div>
+            <div className="row"><button className="pri2" onClick={() => { doc.set(imp.els); setSel(null); setImp(null); }} title="Load the imported resume into the editor (you can undo this)">Open in editor</button><button onClick={() => setImp(null)} title="Discard this import and keep your current resume">Cancel</button></div></div></div>
       </div></div>}
     </div>);
 }

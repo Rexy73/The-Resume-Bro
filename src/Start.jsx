@@ -20,8 +20,8 @@ export default function Start({ first, onPick, onImport, onBackup, onClose }) {
       <h2>{first ? "Start your resume" : "New resume"}</h2>
       <p className="mu">{first ? "Pick a layout, or bring in a resume you already have. Everything stays in your browser, and you can change anything later." : "This replaces the resume on the page. You can undo it with Ctrl+Z."}</p>
       <div className="tcs">{TEMPLATES.map((t) => (
-        <button key={t.id} className="tc" onClick={() => onPick(t.id)}><div className="wire">{WIRE[t.id]}</div><b>{t.name}</b><span>{t.desc}</span></button>))}
+        <button key={t.id} className="tc" onClick={() => onPick(t.id)} title={"Start with the " + t.name + " layout"}><div className="wire">{WIRE[t.id]}</div><b>{t.name}</b><span>{t.desc}</span></button>))}
         <div className="tc how"><b>How it works</b><span>Drag text into sections and they reflow.<br />Click any text to edit it; the Score tab updates live.<br />Tailor to job matches a posting.</span></div></div>
-      <div className="stf"><button onClick={onImport}>Import a PDF, Word file or scan…</button><button onClick={onBackup}>Open a backup (.json)</button><span className="sp" /><button onClick={onClose}>{first ? "Skip" : "Cancel"}</button></div>
+      <div className="stf"><button onClick={onImport} title="Choose a PDF, Word file or scanned image of your resume">Import a PDF, Word file or scan…</button><button onClick={onBackup} title="Open a .json backup you saved with the Backup button">Open a backup (.json)</button><span className="sp" /><button onClick={onClose} title={first ? "Skip and start with a blank page" : "Close without changing your resume"}>{first ? "Skip" : "Cancel"}</button></div>
     </div></div>);
 }
