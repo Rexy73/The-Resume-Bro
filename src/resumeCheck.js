@@ -1,4 +1,4 @@
-/* Decides whether an imported file looks like a resume. Resume Bro only imports resumes, so reports,
+/* Decides whether an imported file looks like a resume. The Resume Bro only imports resumes, so reports,
    assignments, papers and books are turned away before they reach the editor.
    Pure function: takes the imported elements, returns { ok, reason }. */
 const HEAD = /^(?:professional |work |technical |core |key )?(?:summary|profile|objective|career objective|about me|experience|work experience|employment(?: history)?|internships?|projects?|academic projects?|education|academics|skills|technical skills|certifications?|achievements?|awards?|languages|interests|publications|volunteer(?:ing)?(?: experience)?|references|training|strengths|extracurricular(?:s| activities)?)$/i;

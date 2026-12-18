@@ -26,5 +26,5 @@
   "engines": {
     "node": ">=18"
   },
-  "description": "Resume Bro: drag-and-drop resume editor with PDF/Word/scan import and a live ATS score (runs entirely in the browser)."
+  "description": "The Resume Bro: drag-and-drop resume editor with PDF/Word/scan import and a live ATS score (runs entirely in the browser)."
 }

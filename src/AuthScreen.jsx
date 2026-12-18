@@ -32,6 +32,7 @@ export default function AuthScreen({ onGuest }) {
     <div className="auth">
       <aside className="auth-brand">
         <div className="logo big">RB</div>
+        <div className="brand-name">The Resume Bro</div>
         <h1>Build a resume that gets past the ATS.</h1>
         <ul>
           <li><b>Drag &amp; drop editor</b> Design it like in Figma, or import your old resume.</li>

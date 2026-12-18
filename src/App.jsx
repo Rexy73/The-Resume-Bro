@@ -183,7 +183,7 @@ export default function App({ uid, rid, storageKey, title, onBack }) {
     setBusy("");
   };
   const exportJson = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(els, null, 2)], { type: "application/json" })); a.download = "resume.json"; a.click(); };
-  const importJson = async (f) => { try { const v = JSON.parse(await f.text()); if (!Array.isArray(v)) throw 0; const ok = v.filter((e) => e && e.id && e.type && isFinite(e.x)); doc.set(ok); setSel(null); } catch { alert("That file is not a Resume Bro backup."); } };
+  const importJson = async (f) => { try { const v = JSON.parse(await f.text()); if (!Array.isArray(v)) throw 0; const ok = v.filter((e) => e && e.id && e.type && isFinite(e.x)); doc.set(ok); setSel(null); } catch { alert("That file is not a backup from The Resume Bro."); } };
 
   const P = ({ k, label, step = 1, off }) => (
     <label className={"f" + (off ? " off" : "")} title={FIELD_HINTS[k] || label}><span>{label}</span>
@@ -194,7 +194,7 @@ export default function App({ uid, rid, storageKey, title, onBack }) {
   return (
     <div className="app">
       <header className="top no-print">
-        <div className="logo">RB</div>
+        <div className="logo" title="The Resume Bro" aria-label="The Resume Bro">RB</div>
         {onBack && <button className="back" onClick={onBack} title="Back to your dashboard (your work is saved automatically)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>Dashboard</button>}
         <div className="doc"><b>{title || "Resume"}</b><span className="saved" title="Changes are saved automatically in this browser"><i />Saved</span></div><div className="sp" />
         <button className={"pill " + (report.total >= 75 ? "good" : report.total >= 50 ? "mid" : "low")} onClick={() => { setSel(null); setTab("score"); }} title="Your ATS score out of 100. Click to see the breakdown and suggestions"><i className="dot" />ATS {report.total}</button>
