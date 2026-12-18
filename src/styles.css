@@ -246,8 +246,8 @@ button.tc:hover{border-color:var(--sel);background:var(--violet-bg)}.tc b{font-s
   .palette{order:1;position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:30;width:auto;max-width:calc(100vw - 16px);display:flex;align-items:center;gap:2px;padding:6px;border-radius:22px;overflow-x:auto}
   .palette button{width:44px;height:48px;flex:none}.palette hr{width:1px;height:28px;margin:0 4px;flex:none}
   .stage{order:2;height:70vh;min-height:360px;padding:12px 12px 24px;margin:0 8px;border-radius:16px}
-  .zbar{left:50%;bottom:84px;white-space:nowrap}.zbar span{white-space:nowrap}
-  .app .right{order:3;padding:12px 8px}
+  .zbar{position:static;transform:none;order:1;align-self:center;margin:4px 0 10px;white-space:nowrap;box-shadow:none}.zbar span{white-space:nowrap}
+  .app .right{order:3;padding:12px 8px;scroll-margin-top:170px}
   .lcard{order:4;margin:0 8px;width:auto}
   .app .top .doc b{max-width:none}.app .top .saved{font-size:11.5px}
   .layers{max-height:240px;overflow:auto}

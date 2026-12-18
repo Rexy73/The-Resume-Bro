@@ -1,5 +1,6 @@
 // Styled hover hints. Any element with a title="" gets an instant tooltip that follows the light/dark theme.
 export function initTooltips() {
+  if (matchMedia("(hover: none)").matches) return; // touch screens fake a hover on tap, which left tips stuck on screen
   const tip = document.createElement("div");
   tip.id = "rb-tip";
   tip.setAttribute("role", "tooltip");
