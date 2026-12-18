@@ -106,7 +106,7 @@ export function suggestSummary(resume, jd, match) {
   const mine = [...new Set([...(match ? match.matchedSkills : []), ...Engine.extractListedSkills(resume.skills)])].slice(0, 4).map(Engine.prettySkill);
   const bullets = [...resume.experiences, ...resume.projects].flatMap((x) => Engine.parseBullets(x.bullets)).filter((b) => /\d/.test(b));
   const weight = (b) => (/%/.test(b) ? 2 : 0) + (b.match(/\d+/g) || []).length, best = bullets.sort((a, b) => weight(b) - weight(a))[0];
-  const first = (jd || "").split("\n").map((x) => x.trim()).find(Boolean) || "", jdTitle = first.length <= 60 && !/[.:]$/.test(first) && first.split(/\s+/).length <= 7 ? first.replace(/,.*$/, "") : null;
+  const first = (jd || "").split("\n").map((x) => x.trim().replace(/^(job\s*title|position|role|title)\s*[:\-–]\s*/i, "")).find(Boolean) || "", jdTitle = first.length <= 60 && !/[.:]$/.test(first) && first.split(/\s+/).length <= 7 ? first.replace(/,.*$/, "") : null;
   return [mine.length ? `${title} with hands-on experience in ${join(mine)}.` : `${title}.`, best ? best.replace(BUL, "").replace(/[.\s]+$/, "") + "." : "",
     jdTitle ? `Seeking a ${jdTitle} role.` : match && match.looksLike ? `Interested in ${match.looksLike.title} roles.` : ""].filter(Boolean).join(" ");
 }
@@ -114,6 +114,8 @@ export function suggestSummary(resume, jd, match) {
 /* The role a resume says it is aiming for (headline first, then summary), if it names one of the known roles. */
 const ROLE_WORDS = { frontend: /front[- ]?end/i, fullstack: /full[- ]?stack/i, backend: /back[- ]?end|java developer|api developer/i,
   data: /data analy|business analy|analytics|business intelligence|\bbi (analyst|developer)/i, ml: /machine learning|\bml\b engineer|\bai\b engineer|data scientist|deep learning|artificial intelligence/i };
+// roles for the rest of the job market: each lists the job titles that name it (see industries.js)
+for (const r of Engine.listRoles()) if (r.match && !ROLE_WORDS[r.id]) ROLE_WORDS[r.id] = new RegExp("\\b(?:" + r.match + ")", "i");
 export function statedRole(resume) {
   for (const text of [resume.headline || "", resume.summary || ""]) {
     let best = null;

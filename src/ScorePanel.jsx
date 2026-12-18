@@ -1,6 +1,7 @@
 import Engine from "./engine.js";
 
 export const scoreTone = (n) => (n >= 75 ? "good" : n >= 50 ? "mid" : "low");
+const ROLE_LIST = Engine.listRoles(), GROUPS = [...new Set(ROLE_LIST.map((x) => x.group))];
 const LEVEL = { high: "Fix", medium: "Improve", low: "Tip", good: "Good" };
 
 export default function ScorePanel({ r, roles, autoTitle, fromText, hasRole, roleMode, setRoleMode, onAdd, onFocus, onTailor }) {
@@ -11,7 +12,7 @@ export default function ScorePanel({ r, roles, autoTitle, fromText, hasRole, rol
         <label className="f" title="Which role your resume is scored against"><span>Scored for</span>
           <select value={roleMode} onChange={(e) => setRoleMode(e.target.value)}>
             <option value="auto">Auto ({autoTitle ? autoTitle + (fromText ? ", from your text" : "") : "none detected"})</option>
-            {Engine.listRoles().map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</select></label>
+            {GROUPS.map((g) => <optgroup key={g} label={g}>{ROLE_LIST.filter((x) => x.group === g).map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</optgroup>)}</select></label>
         <div className="sh"><div className={"ring " + scoreTone(r.total)} style={{ "--p": r.total }}><span>{r.total}</span><small>out of 100</small></div>
           <div className={"gr " + scoreTone(r.total)}>{label}</div><div className="mu">{hasRole ? "for " + r.roleTitle : "general review, no target role"}</div></div>
         {r.breakdown.map((b) => (
@@ -19,7 +20,7 @@ export default function ScorePanel({ r, roles, autoTitle, fromText, hasRole, rol
             <u><i style={{ width: (b.score / b.max) * 100 + "%", background: b.score / b.max < 0.75 ? "#D98A0B" : "#1F9D6B" }} /></u></div>))}
       </div>
       {!hasRole && (() => { const rs = (r.breakdown.find((b) => /role/i.test(b.label)) || { score: 0 }).score; return (
-        <div className="tip low"><b>Note:</b> Role Skill Match only knows 5 software roles (frontend, full-stack, backend, data, ML). This resume doesn’t look like one of them, so that part scores low. Without it, your score is <b>{Math.round(((r.total - rs) / 75) * 100)}%</b>.</div>); })()}
+        <div className="tip low"><b>Note:</b> Role Skill Match needs a target role. We couldn’t tell which one this resume is for yet, so that part scores low. Pick one in “Scored for” above, or add a headline such as “Accountant” or “Digital Marketing Executive”. Without it, your score is <b>{Math.round(((r.total - rs) / 75) * 100)}%</b>.</div>); })()}
       <button className="tj" onClick={onTailor} title="Paste a job description to compare it with your resume">Tailor to a job description →</button>
       <h3>Suggestions</h3>
       {r.suggestions.filter((s) => hasRole || !/postings often ask/i.test(s.text)).slice(0, 7).map((s, i) => <div key={i} className={"tip " + s.level}><b>{LEVEL[s.level]}:</b> {s.text}</div>)}

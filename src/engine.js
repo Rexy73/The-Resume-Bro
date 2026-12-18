@@ -10,6 +10,8 @@
  *   5. ATS scorer (100 points) + suggestions + bullet doctor
  *   6. Job-description matcher
  */
+import { SKILLS as X_SKILLS, SOFT_SKILLS as X_SOFT, ROLES as X_ROLES, PRETTY_EXTRA } from "./industries.js";
+
 export default (function (factory) { return factory(); })(function () {
   "use strict";
 
@@ -192,6 +194,12 @@ export default (function (factory) { return factory(); })(function () {
     ["r", [], true],
   ];
 
+  // skills for the rest of the job market (see industries.js); "soft" ones count for job matching but never decide a role
+  const SOFT_IDS = new Set();
+  const addSkillDef = (line, soft) => { const [id, ...aliases] = line.split("|"); SKILL_DEFS.push([id, aliases]); if (soft) SOFT_IDS.add(id); };
+  X_SKILLS.forEach((l) => addSkillDef(l, false));
+  X_SOFT.forEach((l) => addSkillDef(l, true));
+
   const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\\/]/g, "\\$&");
 
   const SKILL_ALIAS_TO_ID = new Map();
@@ -275,6 +283,8 @@ export default (function (factory) { return factory(); })(function () {
       keywords: "machine learning artificial intelligence model training classification regression clustering neural network accuracy features dataset prediction",
     },
   ];
+  ROLES.forEach((r) => { r.group = "Software & Data"; });
+  X_ROLES.forEach(([id, title, group, match, keywords, skills]) => ROLES.push({ id, title, group, match, keywords, skills }));
   ROLES.forEach((r) => { r.coreSkills = r.skills.map((s) => s[0]); });
 
   const PRETTY = {
@@ -285,13 +295,13 @@ export default (function (factory) { return factory(); })(function () {
     github: "GitHub", fastapi: "FastAPI", graphql: "GraphQL", redux: "Redux", "c++": "C++", "c#": "C#", golang: "Go",
   };
   /** Human-friendly display name for a canonical skill id. */
-  const prettySkill = (id) => PRETTY[id] || String(id).replace(/(^|\s)([a-z])/g, (m, a, b) => a + b.toUpperCase());
+  const prettySkill = (id) => PRETTY[id] || PRETTY_EXTRA[id] || String(id).replace(/(^|\s)([a-z])/g, (m, a, b) => a + b.toUpperCase());
 
   const roleById = (id) => ROLES.find((r) => r.id === id) || ROLES[0];
 
   function listRoles() {
     return ROLES.map((r) => ({
-      id: r.id, title: r.title,
+      id: r.id, title: r.title, group: r.group, match: r.match || "",
       inDemand: r.skills.map(([skill, demand]) => ({ skill, demand })),
     }));
   }
@@ -388,7 +398,7 @@ export default (function (factory) { return factory(); })(function () {
       topRoles: roles.slice(0, 3),
       allRoles: roles,
       bestRole: signal && roles[0].blend > 0 ? roles[0] : null,
-      detectedSkills: [...all],
+      detectedSkills: [...all].filter((x) => !SOFT_IDS.has(x)),
       detectedFeatureCount: new Set(wordTokens(text)).size,
     };
   }
