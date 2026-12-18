@@ -210,3 +210,8 @@ button.tc:hover{border-color:var(--sel);background:var(--violet-bg)}.tc b{font-s
 .st-body{overflow:auto;padding:16px 20px;flex:1}
 .st .stf{padding:12px 20px 16px;margin:0;border-top:1px solid var(--line);flex:none}
 @media(max-width:640px){.st-hd{flex-direction:column}.skipw{align-self:flex-end}}
+
+/* import notice popup */
+.nt-dlg{width:480px;display:flex;flex-direction:column;gap:10px}.nt-dlg .dh{margin-bottom:0}.nt-dlg p{margin:0;font-size:13.5px;line-height:1.55}
+.nt-file{font-weight:700;color:var(--mute);font-size:12.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nt-act{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}.nt-act button{padding:7px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-weight:600}

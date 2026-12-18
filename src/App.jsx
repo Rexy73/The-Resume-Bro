@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { make } from "./templates.js";
 import Start from "./Start.jsx";
+import ImportNotice from "./ImportNotice.jsx";
 import { layout, descendants } from "./layout.js";
 import Engine from "./engine.js";
 import { toResume, addSkillOp, setSummaryOp, statedRole } from "./extract.js";
@@ -45,7 +46,7 @@ export default function App({ uid, rid, storageKey, title, onBack }) {
   const [sel, setSel] = useState(null), [edit, setEdit] = useState(null), [z, setZ] = useState(0.8);
   const [guides, setGuides] = useState({ x: [], y: [] }), [live, setLive] = useState(null), [drag, setDrag] = useState(null), [hover, setHover] = useState(null);
   const fileRef = useRef(), pdfRef = useRef(), edRef = useRef(), pageRef = useRef();
-  const [imp, setImp] = useState(null), [busy, setBusy] = useState(""), [tab, setTab] = useState("score"), [roleMode, setRoleMode] = useState("auto"), [jd, setJd] = useState(""), [tailor, setTailor] = useState(false);
+  const [imp, setImp] = useState(null), [notice, setNotice] = useState(null), [busy, setBusy] = useState(""), [tab, setTab] = useState("score"), [roleMode, setRoleMode] = useState("auto"), [jd, setJd] = useState(""), [tailor, setTailor] = useState(false);
   const [start, setStart] = useState(() => { try { return localStorage.getItem(storageKey) ? false : "first"; } catch { return "first"; } });
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || "light");
   const flipTheme = () => { const t = theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = t; try { localStorage.setItem("rb-theme", t); } catch {} setTheme(t); };
@@ -176,7 +177,7 @@ export default function App({ uid, rid, storageKey, title, onBack }) {
       const mod = word ? await import("./docxImport.js") : await import("./pdfImport.js");
       const res = await (word ? mod.importDocx(f) : img ? mod.importImage(f, setBusy) : mod.importPdf(f, setBusy));
       const { checkResume } = await import("./resumeCheck.js"), chk = checkResume(res.els, { scanned: img || !!res.ocr });
-      if (!chk.ok) throw new Error("This doesn't look like a resume, so it was not imported. " + chk.reason + "\n\nResume Bro only imports resumes (PDF, Word or a scan of one).");
+      if (!chk.ok) { setNotice({ name: f.name, reason: chk.reason }); setBusy(""); return; }
       setImp({ ...res, name: f.name });
     } catch (e) { alert(e.message || "Could not read that file."); }
     setBusy("");
@@ -286,6 +287,7 @@ export default function App({ uid, rid, storageKey, title, onBack }) {
         </>}
       </div></aside>
       {start && <Start first={start === "first"} onPick={pickTemplate} onClose={() => setStart(false)} onImport={() => { setStart(false); pdfRef.current.click(); }} onBackup={() => { setStart(false); fileRef.current.click(); }} />}
+      {notice && <ImportNotice name={notice.name} reason={notice.reason} onClose={() => setNotice(null)} onScratch={() => { setNotice(null); setStart("new"); }} />}
       {tailor && <Tailor resume={resume} jd={jd} setJd={setJd} onClose={() => setTailor(false)} onAdd={addSkill} onUseSummary={useSummary} />}
       {imp && <div className="ov no-print"><div className="dlg">
         <div className="dh"><h3>Check what we found</h3><span className="mu">{imp.name}</span></div>
