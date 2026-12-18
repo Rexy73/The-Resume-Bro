@@ -5,7 +5,7 @@ import Logo from "./Logo.jsx";
 import ImportNotice from "./ImportNotice.jsx";
 import { layout, descendants } from "./layout.js";
 import Engine from "./engine.js";
-import { toResume, addSkillOp, setSummaryOp, statedRole } from "./extract.js";
+import { toResume, addSkillOp, removeSkillOp, setSummaryOp, statedRole } from "./extract.js";
 import ScorePanel from "./ScorePanel.jsx";
 import Tailor from "./Tailor.jsx";
 import { exportPdf } from "./pdfExport.js";
@@ -71,7 +71,7 @@ export default function App({ uid, rid, storageKey, title, onBack }) {
   const firstRun = useRef(true);
   useEffect(() => { if (uid) saveMeta(uid, rid, { name: resume.fullName || "", score: report.total }, !firstRun.current); firstRun.current = false; }, [els, report.total]); // eslint-disable-line
   const autoTitle = autoId && Engine.listRoles().find((x) => x.id === autoId).title;
-  const addSkill = (name) => doc.set((a) => addSkillOp(a, name, nid)), useSummary = (t) => { doc.set((a) => setSummaryOp(a, t, nid)); setTailor(false); };
+  const addSkill = (name) => doc.set((a) => addSkillOp(a, name, nid)), removeSkill = (id) => doc.set((a) => removeSkillOp(a, id)), canRemove = (id) => resume.skills.split(/\s*,\s*/).some((x) => Engine.extractListedSkills(x).has(id)), useSummary = (t) => { doc.set((a) => setSummaryOp(a, t, nid)); setTailor(false); };
   const focusText = (t) => { const e = view.find((x) => x.type === "text" && x.text.includes(t)); if (e) { setSel(e.id); setTab("design"); } };
   const pages = Math.max(1, Math.ceil(Math.max(0, ...view.filter((e) => e.type !== "frame").map((e) => e.y + e.h)) / H));
   const par = cur && cur.p && byId.get(cur.p), inRow = par && par.dir === "row";
@@ -273,7 +273,7 @@ export default function App({ uid, rid, storageKey, title, onBack }) {
 
       <aside className="right no-print"><div className="panel">
         <div className="tabs"><button className={tab === "score" ? "on" : ""} onClick={() => { setTab("score"); showPanel(); }} title="Live ATS score, suggestions and in-demand skills">Score</button><button className={tab === "design" ? "on" : ""} onClick={() => { setTab("design"); showPanel(); }} title="Position, size, colour and arrange the selected element">Design</button></div>
-        {tab === "score" ? <ScorePanel r={report} roles={roles} autoTitle={autoTitle} fromText={!!stated} hasRole={roleMode !== "auto" || !!autoId} roleMode={roleMode} setRoleMode={setRoleMode} onAdd={addSkill} onFocus={focusText} onTailor={() => setTailor(true)} /> : !cur ? <p className="mu pad"><b>Sections auto-layout.</b> Text grows, everything below moves down.<br /><br />Drag an element into a section or between items to reorder; drag it out to set it free. Grab a section by its name tag. Select a section, then Add, to put new items inside it.<br /><br />Ctrl+Z undo · Ctrl+D duplicate · Delete remove · Arrows nudge (inside a section they reorder).</p> : <>
+        {tab === "score" ? <ScorePanel r={report} roles={roles} autoTitle={autoTitle} fromText={!!stated} hasRole={roleMode !== "auto" || !!autoId} roleMode={roleMode} setRoleMode={setRoleMode} onAdd={addSkill} onRemove={removeSkill} canRemove={canRemove} onFocus={focusText} onTailor={() => setTailor(true)} /> : !cur ? <p className="mu pad"><b>Sections auto-layout.</b> Text grows, everything below moves down.<br /><br />Drag an element into a section or between items to reorder; drag it out to set it free. Grab a section by its name tag. Select a section, then Add, to put new items inside it.<br /><br />Ctrl+Z undo · Ctrl+D duplicate · Delete remove · Arrows nudge (inside a section they reorder).</p> : <>
           {cur.type === "frame" && <label className="f name"><span>Name</span><input value={cur.name} onChange={(e) => patch(sel, { name: e.target.value })} /></label>}
           <h3>{cur.p ? "Size · positioned by section" : "Position & size"}</h3>
           <div className="grid"><P k="x" label="X" off={!!cur.p} /><P k="y" label="Y" off={!!cur.p} /><P k="w" label="W" off={!!par && !inRow} /><P k="h" label="H" off={cur.type !== "rect"} /></div>
@@ -300,7 +300,7 @@ export default function App({ uid, rid, storageKey, title, onBack }) {
       </div></aside>
       {start && <Start first={start === "first"} onPick={pickTemplate} onClose={() => setStart(false)} onImport={() => { setStart(false); pdfRef.current.click(); }} onBackup={() => { setStart(false); fileRef.current.click(); }} />}
       {notice && <ImportNotice name={notice.name} reason={notice.reason} onClose={() => setNotice(null)} onScratch={() => { setNotice(null); setStart("new"); }} />}
-      {tailor && <Tailor resume={resume} jd={jd} setJd={setJd} onClose={() => setTailor(false)} onAdd={addSkill} onUseSummary={useSummary} />}
+      {tailor && <Tailor resume={resume} jd={jd} setJd={setJd} onClose={() => setTailor(false)} onAdd={addSkill} onRemove={removeSkill} canRemove={canRemove} onUseSummary={useSummary} />}
       {imp && <div className="ov no-print"><div className="dlg">
         <div className="dh"><h3>Check what we found</h3><span className="mu">{imp.name}</span></div>
         <div className="rv"><div className="orig">{imp.thumb ? <img src={imp.thumb} alt="Original page" /> : <div className="pre">{imp.preview}</div>}</div>

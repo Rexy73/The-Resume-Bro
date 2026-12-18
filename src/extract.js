@@ -88,6 +88,15 @@ export function addSkillOp(els, skill, nid) {
   return [...els, f, T(nid(), f.id, "Skills", HEAD), T(nid(), f.id, skill, BODY)];
 }
 
+/* Takes a skill back out of the Skills section (the reverse of addSkillOp). Skills that are only mentioned in bullets are left alone. */
+export function removeSkillOp(els, id) {
+  const sec = section(els, "skills");
+  const body = sec && els.filter((e) => e.p === sec.id && e.type === "text")[1];
+  if (!body) return els;
+  const kept = body.text.split(/\s*,\s*/).filter((x) => x.trim() && !Engine.extractListedSkills(x).has(id));
+  return patchText(els, body.id, kept.join(", "));
+}
+
 export function setSummaryOp(els, text, nid) {
   const sec = section(els, "summary"), root = rootOf(els);
   const body = sec ? els.filter((e) => e.p === sec.id && e.type === "text")[1] : root && els.find((e) => e.type === "text" && e.p === root.id);

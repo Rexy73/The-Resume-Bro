@@ -293,3 +293,7 @@ button.tc:hover{border-color:var(--sel);background:var(--violet-bg)}.tc b{font-s
 }
 
 @media screen and (max-width:520px){ .selbar{gap:4px;padding:5px} .selbar button{padding:0 11px;font-size:12.5px} .selbar .x{width:36px;padding:0} }
+
+/* a green skill that is on the Skills line can be clicked to take it off again */
+button.c.y{cursor:pointer;font-family:inherit;font-size:12px;font-weight:600;line-height:normal}
+button.c.y:hover{filter:brightness(1.12)}

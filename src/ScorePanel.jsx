@@ -4,7 +4,7 @@ export const scoreTone = (n) => (n >= 75 ? "good" : n >= 50 ? "mid" : "low");
 const ROLE_LIST = Engine.listRoles(), GROUPS = [...new Set(ROLE_LIST.map((x) => x.group))];
 const LEVEL = { high: "Fix", medium: "Improve", low: "Tip", good: "Good" };
 
-export default function ScorePanel({ r, roles, autoTitle, fromText, hasRole, roleMode, setRoleMode, onAdd, onFocus, onTailor }) {
+export default function ScorePanel({ r, roles, autoTitle, fromText, hasRole, roleMode, setRoleMode, onAdd, onRemove, canRemove, onFocus, onTailor }) {
   const label = r.total >= 85 ? "Excellent" : r.grade || "";
   return (
     <div className="sp">
@@ -27,7 +27,7 @@ export default function ScorePanel({ r, roles, autoTitle, fromText, hasRole, rol
       {r.bulletIssues.length > 0 && <><h3>Bullet doctor</h3>
         {r.bulletIssues.slice(0, 4).map((b, i) => <div key={i} className="bd" onClick={() => onFocus(b.text)}><i>“{b.text.slice(0, 70)}{b.text.length > 70 ? "…" : ""}”</i><span>{b.issues.join(" · ")}</span></div>)}</>}
       {hasRole ? <><h3>In demand for {r.roleTitle}</h3>
-      <div className="chips">{r.inDemand.map((d) => d.have ? <span key={d.skill} className="c y">✓ {Engine.prettySkill(d.skill)}</span>
+      <div className="chips">{r.inDemand.map((d) => d.have ? (canRemove(d.skill) ? <button key={d.skill} className="c y" onClick={() => onRemove(d.skill)} title="Click to take this skill off your resume again">✓ {Engine.prettySkill(d.skill)}</button> : <span key={d.skill} className="c y">✓ {Engine.prettySkill(d.skill)}</span>)
         : <button key={d.skill} className="c m" onClick={() => onAdd(Engine.prettySkill(d.skill))} title="Add this skill to your resume (only if you really have it)">+ {Engine.prettySkill(d.skill)} <small>~{d.demand}%</small></button>)}</div>
       <p className="mu">Add only skills you really have. Demand figures are curated estimates.</p></> : <p className="mu">Pick a target role above to see in-demand skills for it.</p>}
       <h3>Best-fit roles</h3>
