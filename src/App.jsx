@@ -44,7 +44,7 @@ function useDoc(key) {
 
 export default function App({ uid, rid, storageKey, title, onBack }) {
   const doc = useDoc(storageKey), { els } = doc;
-  const [sel, setSel] = useState(null), [edit, setEdit] = useState(null), [z, setZ] = useState(0.8);
+  const [sel, setSel] = useState(null), [edit, setEdit] = useState(null), [z, setZ] = useState(() => { try { const w = innerWidth, room = w <= 900 ? w - 32 : w <= 1180 ? w - 570 : 0; return room ? Math.max(0.3, Math.min(0.8, Math.floor((room / 794) * 100) / 100)) : 0.8; } catch { return 0.8; } }); // small screens start zoomed to fit the page
   const [guides, setGuides] = useState({ x: [], y: [] }), [live, setLive] = useState(null), [drag, setDrag] = useState(null), [hover, setHover] = useState(null);
   const fileRef = useRef(), pdfRef = useRef(), edRef = useRef(), pageRef = useRef();
   const [imp, setImp] = useState(null), [notice, setNotice] = useState(null), [busy, setBusy] = useState(""), [tab, setTab] = useState("score"), [roleMode, setRoleMode] = useState("auto"), [jd, setJd] = useState(""), [tailor, setTailor] = useState(false);
