@@ -3,7 +3,7 @@ import App from "./App.jsx";
 import AuthScreen from "./AuthScreen.jsx";
 import Dashboard from "./Dashboard.jsx";
 import { watchAuth, logout } from "./firebase.js";
-import { docKey, listResumes } from "./store.js";
+import { docKey, listResumes, displayTitle } from "./store.js";
 
 const GUEST = { uid: "guest", displayName: "Guest", isGuest: true };
 const route = () => { const m = location.hash.match(/^#\/edit\/([\w-]+)/); return m ? m[1] : null; };
@@ -29,7 +29,8 @@ export default function Root() {
 
   if (user === undefined) return <div className="boot">Loading…</div>;
   if (!user) return <AuthScreen onGuest={startGuest} />;
-  if (id && listResumes(user.uid).some((r) => r.id === id))
-    return <App key={user.uid + id} uid={user.uid} rid={id} storageKey={docKey(user.uid, id)} onBack={goDash} />;
+  const entry = id && listResumes(user.uid).find((r) => r.id === id);
+  if (entry)
+    return <App key={user.uid + id} uid={user.uid} rid={id} title={displayTitle(entry)} storageKey={docKey(user.uid, id)} onBack={goDash} />;
   return <Dashboard key={user.uid} user={user} onOpen={open} onSignOut={signOut} />;
 }

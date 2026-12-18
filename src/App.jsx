@@ -40,7 +40,7 @@ function useDoc(key) {
   return { els, set, snapshot, undo, redo };
 }
 
-export default function App({ uid, rid, storageKey, onBack }) {
+export default function App({ uid, rid, storageKey, title, onBack }) {
   const doc = useDoc(storageKey), { els } = doc;
   const [sel, setSel] = useState(null), [edit, setEdit] = useState(null), [z, setZ] = useState(0.8);
   const [guides, setGuides] = useState({ x: [], y: [] }), [live, setLive] = useState(null), [drag, setDrag] = useState(null), [hover, setHover] = useState(null);
@@ -190,25 +190,41 @@ export default function App({ uid, rid, storageKey, onBack }) {
   return (
     <div className="app">
       <header className="top no-print">
-        <div className="logo">RB</div><b>Resume Bro</b>{onBack && <button onClick={onBack} title="Back to your dashboard (your work is saved automatically)">← Dashboard</button>}<span className="mu">Canvas · {pages} page{pages > 1 ? "s" : ""}</span><div className="sp" />
-        <button className="pill" onClick={() => { setSel(null); setTab("score"); }} title="Your ATS score out of 100. Click to see the breakdown and suggestions">ATS {report.total}</button><button className="vio" onClick={() => setTailor(true)} title="Paste a job description to see which of its skills your resume is missing">Tailor to job</button>
-        <button onClick={doc.undo} title="Undo the last change (Ctrl+Z)">Undo</button><button onClick={doc.redo} title="Redo the change you undid (Ctrl+Shift+Z)">Redo</button>
-        <span className="zoom"><button onClick={() => setZ((v) => Math.max(0.3, +(v - 0.1).toFixed(1)))} title="Zoom out">−</button>{Math.round(z * 100)}%<button onClick={() => setZ((v) => Math.min(1.5, +(v + 0.1).toFixed(1)))} title="Zoom in">+</button></span>
-        <button onClick={flipTheme} title="Switch between light and dark theme">{theme === "dark" ? "☀ Light" : "☾ Dark"}</button><button onClick={() => setStart("new")} title="Start a new resume from a template, or import one (replaces the current page; undo with Ctrl+Z)">New</button>
-        <button onClick={() => pdfRef.current.click()} disabled={!!busy} title="Import an existing resume: PDF, Word (.docx) or a scan/photo (PNG, JPG, WebP)">{busy || "Import"}</button><button onClick={() => fileRef.current.click()} title="Restore a resume from a backup file (.json) you saved earlier">Restore</button><button onClick={exportJson} title="Save an editable backup (.json) you can Restore later">Backup</button>
-        <button onClick={() => { setSel(null); setTimeout(print, 50); }} title="Open the browser print dialog (also lets you save as PDF; best for non-English text)">Print</button><button className="pri" onClick={downloadPdf} disabled={!!busy} title="Download your resume as a PDF file">Download PDF</button>
+        <div className="logo">RB</div>
+        {onBack && <button className="back" onClick={onBack} title="Back to your dashboard (your work is saved automatically)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>Dashboard</button>}
+        <div className="doc"><b>{title || "Resume"}</b><span className="saved" title="Changes are saved automatically in this browser"><i />Saved</span></div><div className="sp" />
+        <button className="pill" onClick={() => { setSel(null); setTab("score"); }} title="Your ATS score out of 100. Click to see the breakdown and suggestions"><i className="dot" />ATS {report.total}</button>
+        <button className="vio" onClick={() => setTailor(true)} title="Paste a job description to see which of its skills your resume is missing">Tailor to job</button>
+        <div className="fgrp">
+          <button onClick={() => setStart("new")} title="Start a new resume from a template, or import one (replaces the current page; undo with Ctrl+Z)">New</button>
+          <button onClick={() => pdfRef.current.click()} disabled={!!busy} title="Import an existing resume: PDF, Word (.docx) or a scan/photo (PNG, JPG, WebP)">{busy || "Import"}</button>
+          <button onClick={() => fileRef.current.click()} title="Restore a resume from a backup file (.json) you saved earlier">Restore</button>
+          <button onClick={exportJson} title="Save an editable backup (.json) you can Restore later">Backup</button>
+          <button onClick={() => { setSel(null); setTimeout(print, 50); }} title="Open the browser print dialog (also lets you save as PDF; best for non-English text)">Print</button>
+        </div>
+        <button className="icon" onClick={flipTheme} aria-label="Switch theme" title="Switch between light and dark theme">{theme === "dark" ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg> : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" /></svg>}</button>
+        <button className="pri" onClick={downloadPdf} disabled={!!busy} title="Download your resume as a PDF file">Download PDF</button>
         <input ref={pdfRef} type="file" accept="application/pdf,.pdf,.docx,image/png,image/jpeg,image/webp,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden onChange={(e) => { const f = e.target.files[0]; e.target.value = ""; f && openFile(f); }} />
         <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={(e) => e.target.files[0] && importJson(e.target.files[0])} />
       </header>
 
       <aside className="left no-print">
-        <h3>Add {cur && cur.type === "frame" ? <span className="mu">· into “{cur.name}”</span> : null}</h3>
-        <div className="adds">{[["text", "T  Text"], ["heading", "H  Heading"], ["line", "―  Line"], ["rect", "▭  Shape"], ["section", "▤  Section"]].map(([k, l]) => <button key={k} onClick={() => add(k)} title={ADD_HINTS[k]}>{l}</button>)}</div>
-        <h3>Layers</h3>
+        <div className="palette">
+          {[["text", "T", "Text"], ["heading", "H", "Heading"], ["line", "―", "Line"], ["rect", "▭", "Shape"], ["section", "▤", "Section"]].map(([k, g, l]) => <button key={k} onClick={() => add(k)} title={ADD_HINTS[k] + (cur && cur.type === "frame" ? " (inside “" + cur.name + "”)" : "")}><b>{g}</b>{l}</button>)}
+          <hr />
+          <button className="ic" onClick={doc.undo} aria-label="Undo" title="Undo the last change (Ctrl+Z)">↶</button>
+          <button className="ic" onClick={doc.redo} aria-label="Redo" title="Redo the change you undid (Ctrl+Shift+Z)">↷</button>
+        </div>
+        <div className="lcard"><div className="lh"><b>Layers</b><span>{pages} page{pages > 1 ? "s" : ""}</span></div>
         <div className="layers">{rows.map(([e, d]) => (
           <div key={e.id} className={"layer" + (e.id === sel ? " on" : "")} style={{ paddingLeft: 8 + d * 14 }} onClick={() => setSel(e.id)}>
-            <b>{e.type === "frame" ? "▤" : e.type === "text" ? "T" : "▭"}</b>{e.type === "frame" ? e.name : e.type === "text" ? (e.text.replace(/\s+/g, " ").slice(0, 24) || "Empty text") : e.h <= 6 ? "Line" : "Shape"}</div>))}</div>
+            <b>{e.type === "frame" ? "▤" : e.type === "text" ? "T" : "▭"}</b>{e.type === "frame" ? e.name : e.type === "text" ? (e.text.replace(/\s+/g, " ").slice(0, 24) || "Empty text") : e.h <= 6 ? "Line" : "Shape"}</div>))}</div></div>
       </aside>
+
+      <div className="zbar no-print">
+        <button onClick={() => setZ((v) => Math.max(0.3, +(v - 0.1).toFixed(1)))} aria-label="Zoom out" title="Zoom out">−</button><span>{Math.round(z * 100)}%</span><button onClick={() => setZ((v) => Math.min(1.5, +(v + 0.1).toFixed(1)))} aria-label="Zoom in" title="Zoom in">+</button>
+        <i /><span className="pg">{pages} page{pages > 1 ? "s" : ""}</span>
+      </div>
 
       <main className="stage" onPointerDown={() => { finishEdit(); setSel(null); }}>
         <div className="pw" style={{ width: W * z, height: H * pages * z }}>
@@ -239,7 +255,7 @@ export default function App({ uid, rid, storageKey, onBack }) {
         </div>
       </main>
 
-      <aside className="right no-print">
+      <aside className="right no-print"><div className="panel">
         <div className="tabs"><button className={tab === "score" ? "on" : ""} onClick={() => setTab("score")} title="Live ATS score, suggestions and in-demand skills">Score</button><button className={tab === "design" ? "on" : ""} onClick={() => setTab("design")} title="Position, size, colour and arrange the selected element">Design</button></div>
         {tab === "score" ? <ScorePanel r={report} roles={roles} autoTitle={autoTitle} fromText={!!stated} hasRole={roleMode !== "auto" || !!autoId} roleMode={roleMode} setRoleMode={setRoleMode} onAdd={addSkill} onFocus={focusText} onTailor={() => setTailor(true)} /> : !cur ? <p className="mu pad"><b>Sections auto-layout.</b> Text grows, everything below moves down.<br /><br />Drag an element into a section or between items to reorder; drag it out to set it free. Grab a section by its name tag. Select a section, then Add, to put new items inside it.<br /><br />Ctrl+Z undo · Ctrl+D duplicate · Delete remove · Arrows nudge (inside a section they reorder).</p> : <>
           {cur.type === "frame" && <label className="f name"><span>Name</span><input value={cur.name} onChange={(e) => patch(sel, { name: e.target.value })} /></label>}
@@ -265,7 +281,7 @@ export default function App({ uid, rid, storageKey, onBack }) {
             <button className="del" onClick={remove} title="Delete the selected element (Delete key)">Delete</button>
           </div>
         </>}
-      </aside>
+      </div></aside>
       {start && <Start first={start === "first"} onPick={pickTemplate} onClose={() => setStart(false)} onImport={() => { setStart(false); pdfRef.current.click(); }} onBackup={() => { setStart(false); fileRef.current.click(); }} />}
       {tailor && <Tailor resume={resume} jd={jd} setJd={setJd} onClose={() => setTailor(false)} onAdd={addSkill} onUseSummary={useSummary} />}
       {imp && <div className="ov no-print"><div className="dlg">
