@@ -80,6 +80,7 @@ export function addSkillOp(els, skill, nid) {
   const sec = section(els, "skills");
   if (sec) {
     const body = els.filter((e) => e.p === sec.id && e.type === "text")[1];
+    if (body && body.text.toLowerCase().split(/\s*,\s*/).includes(skill.toLowerCase())) return els; // already there
     if (body) return patchText(els, body.id, body.text.replace(/[\s,]+$/, "") + ", " + skill);
     return [...els, T(nid(), sec.id, skill, BODY)];
   }
@@ -102,11 +103,12 @@ export function setSummaryOp(els, text, nid) {
 const join = (a) => (a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1] : a[0] || "");
 /* A short summary written only from facts already in the resume, aimed at the posting. */
 export function suggestSummary(resume, jd, match) {
-  const title = (resume.headline || "").split(/\s+[—–|-]\s+|\s*\|\s*/)[0].trim() || (match && match.looksLike ? match.looksLike.title : "Candidate");
+  const own = (resume.headline || "").split(/\s+[—–|-]\s+|\s*\|\s*/)[0].trim(), title = (/^target role$/i.test(own) ? "" : own) || (match && match.looksLike ? match.looksLike.title : "Candidate");
   const mine = [...new Set([...(match ? match.matchedSkills : []), ...Engine.extractListedSkills(resume.skills)])].slice(0, 4).map(Engine.prettySkill);
   const bullets = [...resume.experiences, ...resume.projects].flatMap((x) => Engine.parseBullets(x.bullets)).filter((b) => /\d/.test(b));
   const weight = (b) => (/%/.test(b) ? 2 : 0) + (b.match(/\d+/g) || []).length, best = bullets.sort((a, b) => weight(b) - weight(a))[0];
-  const first = (jd || "").split("\n").map((x) => x.trim().replace(/^(job\s*title|position|role|title)\s*[:\-–]\s*/i, "")).find(Boolean) || "", jdTitle = first.length <= 60 && !/[.:]$/.test(first) && first.split(/\s+/).length <= 7 ? first.replace(/,.*$/, "") : null;
+  const labelled = (jd || "").match(/\b(?:job\s*title|position|designation)\s*[:\-–]\s*([^\n,.(|]{3,60})/i), first = (jd || "").split("\n").map((x) => x.trim()).find(Boolean) || "";
+  const jdTitle = labelled ? labelled[1].trim() : first.length <= 60 && !/[.:]$/.test(first) && first.split(/\s+/).length <= 7 && !/\b(if|i use|pasted)\b/i.test(first) ? first.replace(/,.*$/, "") : null;
   return [mine.length ? `${title} with hands-on experience in ${join(mine)}.` : `${title}.`, best ? best.replace(BUL, "").replace(/[.\s]+$/, "") + "." : "",
     jdTitle ? `Seeking a ${jdTitle} role.` : match && match.looksLike ? `Interested in ${match.looksLike.title} roles.` : ""].filter(Boolean).join(" ");
 }

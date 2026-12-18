@@ -196,7 +196,7 @@ export default (function (factory) { return factory(); })(function () {
 
   // skills for the rest of the job market (see industries.js); "soft" ones count for job matching but never decide a role
   const SOFT_IDS = new Set();
-  const addSkillDef = (line, soft) => { const [id, ...aliases] = line.split("|"); SKILL_DEFS.push([id, aliases]); if (soft) SOFT_IDS.add(id); };
+  const addSkillDef = (line, soft) => { const [id, ...aliases] = line.split("|"), shown = (PRETTY_EXTRA[id] || "").toLowerCase(); if (shown && shown !== id) aliases.push(shown); /* the name we display must be recognised when it is added to a resume ("Training & Development") */ SKILL_DEFS.push([id, aliases]); if (soft) SOFT_IDS.add(id); };
   X_SKILLS.forEach((l) => addSkillDef(l, false));
   X_SOFT.forEach((l) => addSkillDef(l, true));
 
