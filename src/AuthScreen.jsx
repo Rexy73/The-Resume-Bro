@@ -1,3 +1,4 @@
+import Logo from "./Logo.jsx";
 import { useState } from "react";
 import { configured, loginGoogle, loginGithub, loginEmail, signupEmail, resetPassword, friendlyError } from "./firebase.js";
 
@@ -31,7 +32,7 @@ export default function AuthScreen({ onGuest }) {
   return (
     <div className="auth">
       <aside className="auth-brand">
-        <div className="logo big">RB</div>
+        <Logo big />
         <div className="brand-name">The Resume Bro</div>
         <h1>Build a resume that gets past the ATS.</h1>
         <ul>

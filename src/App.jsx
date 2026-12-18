@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { make } from "./templates.js";
 import Start from "./Start.jsx";
+import Logo from "./Logo.jsx";
 import ImportNotice from "./ImportNotice.jsx";
 import { layout, descendants } from "./layout.js";
 import Engine from "./engine.js";
@@ -194,7 +195,7 @@ export default function App({ uid, rid, storageKey, title, onBack }) {
   return (
     <div className="app">
       <header className="top no-print">
-        <div className="logo" title="The Resume Bro" aria-label="The Resume Bro">RB</div>
+        <Logo />
         {onBack && <button className="back" onClick={onBack} title="Back to your dashboard (your work is saved automatically)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>Dashboard</button>}
         <div className="doc"><b>{title || "Resume"}</b><span className="saved" title="Changes are saved automatically in this browser"><i />Saved</span></div><div className="sp" />
         <button className={"pill " + (report.total >= 75 ? "good" : report.total >= 50 ? "mid" : "low")} onClick={() => { setSel(null); setTab("score"); }} title="Your ATS score out of 100. Click to see the breakdown and suggestions"><i className="dot" />ATS {report.total}</button>

@@ -1,3 +1,4 @@
+import Logo from "./Logo.jsx";
 import { useMemo, useState } from "react";
 import { listResumes, createResume, renameResume, deleteResume, duplicateResume, displayTitle, ago } from "./store.js";
 
@@ -22,7 +23,7 @@ export default function Dashboard({ user, onOpen, onSignOut }) {
   return (
     <div className="dash">
       <header className="top">
-        <div className="logo">RB</div><b>The Resume Bro</b><div className="sp" />
+        <Logo /><b>The Resume Bro</b><div className="sp" />
         <button onClick={flip} title="Switch between light and dark theme">{theme === "dark" ? "☀ Light" : "☾ Dark"}</button>
         <div className="who" title={user.email || ""}>
           {user.photoURL ? <img src={user.photoURL} alt="" referrerPolicy="no-referrer" /> : <span className="av">{first[0].toUpperCase()}</span>}
