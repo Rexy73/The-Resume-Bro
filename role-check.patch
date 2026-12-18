@@ -1,0 +1,41 @@
+diff --git a/src/extract.js b/src/extract.js
+index a171db7..58ebc30 100644
+--- a/src/extract.js
++++ b/src/extract.js
+@@ -117,7 +117,7 @@ export function suggestSummary(resume, jd, match) {
+ 
+ /* The role a resume says it is aiming for (headline first, then summary), if it names one of the known roles. */
+ const ROLE_WORDS = { frontend: /front[- ]?end/i, fullstack: /full[- ]?stack/i, backend: /back[- ]?end|java developer|api developer/i,
+-  data: /data analy|business analy|analytics|business intelligence|\bbi (analyst|developer)/i, ml: /machine learning|\bml\b engineer|\bai\b engineer|data scientist|deep learning|artificial intelligence/i };
++  data: /data analy|analytics|business intelligence|\bbi (analyst|developer)/i, ml: /machine learning|\bml\b engineer|\bai\b engineer|data scientist|deep learning|artificial intelligence/i };
+ // roles for the rest of the job market: each lists the job titles that name it (see industries.js)
+ for (const r of Engine.listRoles()) if (r.match && !ROLE_WORDS[r.id]) ROLE_WORDS[r.id] = new RegExp("\\b(?:" + r.match + ")", "i");
+ export function statedRole(resume) {
+diff --git a/src/industries.js b/src/industries.js
+index 6f288b2..8138159 100644
+--- a/src/industries.js
++++ b/src/industries.js
+@@ -356,12 +356,12 @@ export const ROLES = [
+     [["social media", 80], ["seo", 62], ["content marketing", 60], ["google analytics", 55], ["campaign management", 55], ["email marketing", 50],
+      ["canva", 45], ["google ads", 42], ["copywriting", 40], ["meta ads", 38], ["brand management", 35], ["market research", 32], ["kpis", 30], ["hubspot", 25], ["marketing automation", 22]]],
+   ["content-writer", "Content Writer / Copywriter", "Marketing & Media",
+-    "content writer|copywriter|content creator|content strategist|technical writer|blog writer",
++    "content writer|copywriter|content creator|content strategist|blog writer",
+     "writing content articles blog copy editing proofreading seo audience tone storytelling research headlines publish",
+     [["content marketing", 70], ["copywriting", 65], ["seo", 60], ["editing", 55], ["blogging", 45], ["social media", 45], ["wordpress", 38],
+      ["storytelling", 30], ["market research", 28], ["canva", 25], ["email marketing", 25], ["technical writing", 20]]],
+   ["journalist", "Journalist / Media Professional", "Marketing & Media",
+-    "journalist|reporter|news anchor|video editor|media (executive|professional)",
++    "journalist|reporter|news anchor|media (executive|professional)",
+     "news reporting stories interviews editorial publish broadcast newsroom video production audience media coverage script",
+     [["journalism", 70], ["editing", 60], ["video production", 45], ["scriptwriting", 40], ["storytelling", 40], ["social media", 40], ["video editing", 38],
+      ["podcast", 25], ["photography", 22], ["public relations", 22], ["translation", 18], ["wordpress", 18]]],
+@@ -418,7 +418,7 @@ export const ROLES = [
+     "ecommerce marketplace listings catalog orders amazon flipkart seller inventory product pages online store returns",
+     [["e-commerce", 80], ["catalog management", 55], ["amazon seller central", 45], ["inventory management", 40], ["seo", 35], ["excel", 45], ["shopify", 35],
+      ["digital marketing", 30], ["google analytics", 28], ["order processing", 25]]],
+-  ["business-analyst", "Business Analyst", "Sales & Business", "",
++  ["business-analyst", "Business Analyst", "Sales & Business", "business analyst|business analysis",
+     "business analyst requirements stakeholders process documentation gap analysis workflows solutions user stories reports improvement",
+     [["requirements gathering", 75], ["excel", 60], ["sql", 55], ["process mapping", 45], ["stakeholder management", 50], ["jira", 40], ["power bi", 30],
+      ["user stories", 35], ["agile", 38], ["presentation skills", 32], ["tableau", 22], ["uml", 20]]],

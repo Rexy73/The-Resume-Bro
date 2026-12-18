@@ -117,7 +117,7 @@ export function suggestSummary(resume, jd, match) {
 
 /* The role a resume says it is aiming for (headline first, then summary), if it names one of the known roles. */
 const ROLE_WORDS = { frontend: /front[- ]?end/i, fullstack: /full[- ]?stack/i, backend: /back[- ]?end|java developer|api developer/i,
-  data: /data analy|business analy|analytics|business intelligence|\bbi (analyst|developer)/i, ml: /machine learning|\bml\b engineer|\bai\b engineer|data scientist|deep learning|artificial intelligence/i };
+  data: /data analy|analytics|business intelligence|\bbi (analyst|developer)/i, ml: /machine learning|\bml\b engineer|\bai\b engineer|data scientist|deep learning|artificial intelligence/i };
 // roles for the rest of the job market: each lists the job titles that name it (see industries.js)
 for (const r of Engine.listRoles()) if (r.match && !ROLE_WORDS[r.id]) ROLE_WORDS[r.id] = new RegExp("\\b(?:" + r.match + ")", "i");
 export function statedRole(resume) {
