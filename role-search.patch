@@ -1,0 +1,85 @@
+diff --git a/src/ScorePanel.jsx b/src/ScorePanel.jsx
+index 623a24f..222f464 100644
+--- a/src/ScorePanel.jsx
++++ b/src/ScorePanel.jsx
+@@ -1,7 +1,45 @@
++import { useEffect, useRef, useState } from "react";
+ import Engine from "./engine.js";
+ 
+ export const scoreTone = (n) => (n >= 75 ? "good" : n >= 50 ? "mid" : "low");
+ const ROLE_LIST = Engine.listRoles(), GROUPS = [...new Set(ROLE_LIST.map((x) => x.group))];
++
++/* A drop-down with a search box inside it, so a role can be found by typing ("nurse", "sales", "cad"…). */
++function RoleSelect({ value, onChange, autoLabel }) {
++  const [open, setOpen] = useState(false), [q, setQ] = useState(""), [at, setAt] = useState(0), box = useRef(null), input = useRef(null);
++  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
++  const hit = (text) => words.every((w) => text.toLowerCase().includes(w));
++  const items = [{ id: "auto", title: autoLabel, group: "" }, ...ROLE_LIST].filter((x) => !words.length || (x.id === "auto" ? hit("auto") : hit(x.title + " " + x.group + " " + x.id)));
++  const current = value === "auto" ? autoLabel : (ROLE_LIST.find((x) => x.id === value) || { title: value }).title;
++  useEffect(() => {
++    if (!open) return;
++    const away = (e) => { if (box.current && !box.current.contains(e.target)) setOpen(false); };
++    document.addEventListener("pointerdown", away); input.current && input.current.focus();
++    return () => document.removeEventListener("pointerdown", away);
++  }, [open]);
++  useEffect(() => { setAt(0); }, [q]);
++  useEffect(() => { if (open) { const el = box.current && box.current.querySelector(".ro.on"); el && el.scrollIntoView({ block: "nearest" }); } }, [at, open]);
++  const pick = (id) => { onChange(id); setOpen(false); setQ(""); };
++  const key = (e) => {
++    if (e.key === "Escape") { setOpen(false); setQ(""); }
++    else if (e.key === "ArrowDown") { e.preventDefault(); setAt((i) => Math.min(items.length - 1, i + 1)); }
++    else if (e.key === "ArrowUp") { e.preventDefault(); setAt((i) => Math.max(0, i - 1)); }
++    else if (e.key === "Enter" && items[at]) { e.preventDefault(); pick(items[at].id); }
++  };
++  let lastGroup = null;
++  return (
++    <div className="f rsel" ref={box} title="Which role your resume is scored against"><span>Scored for</span>
++      <button type="button" className="rs-btn" onClick={() => setOpen((o) => !o)} aria-haspopup="listbox" aria-expanded={open}><i>{current}</i><b aria-hidden="true">▾</b></button>
++      {open && <div className="rs-pop" role="listbox" onKeyDown={key}>
++        <input ref={input} className="rs-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search roles…" aria-label="Search roles" />
++        <div className="rs-list">
++          {items.length === 0 && <div className="rs-none">No role matches “{q}”. Try a shorter word.</div>}
++          {items.map((x, i) => { const head = x.group && x.group !== lastGroup ? <div className="rs-g" key={"g" + x.group}>{x.group}</div> : null; lastGroup = x.group || lastGroup;
++            return [head, <div key={x.id} role="option" aria-selected={x.id === value} className={"ro" + (i === at ? " on" : "") + (x.id === value ? " cur" : "")} onMouseEnter={() => setAt(i)} onClick={() => pick(x.id)}>{x.title}</div>]; })}
++        </div>
++      </div>}
++    </div>);
++}
+ const LEVEL = { high: "Fix", medium: "Improve", low: "Tip", good: "Good" };
+ 
+ export default function ScorePanel({ r, roles, autoTitle, fromText, hasRole, roleMode, setRoleMode, onAdd, onRemove, canRemove, onFocus, onTailor }) {
+@@ -9,10 +47,7 @@ export default function ScorePanel({ r, roles, autoTitle, fromText, hasRole, rol
+   return (
+     <div className="sp">
+       <div className="card">
+-        <label className="f" title="Which role your resume is scored against"><span>Scored for</span>
+-          <select value={roleMode} onChange={(e) => setRoleMode(e.target.value)}>
+-            <option value="auto">Auto ({autoTitle ? autoTitle + (fromText ? ", from your text" : "") : "none detected"})</option>
+-            {GROUPS.map((g) => <optgroup key={g} label={g}>{ROLE_LIST.filter((x) => x.group === g).map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</optgroup>)}</select></label>
++        <RoleSelect value={roleMode} onChange={setRoleMode} autoLabel={"Auto (" + (autoTitle ? autoTitle + (fromText ? ", from your text" : "") : "none detected") + ")"} />
+         <div className="sh"><div className={"ring " + scoreTone(r.total)} style={{ "--p": r.total }}><span>{r.total}</span><small>out of 100</small></div>
+           <div className={"gr " + scoreTone(r.total)}>{label}</div><div className="mu">{hasRole ? "for " + r.roleTitle : "general review, no target role"}</div></div>
+         {r.breakdown.map((b) => (
+diff --git a/src/styles.css b/src/styles.css
+index bdba09a..dc27153 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -297,3 +297,18 @@ button.tc:hover{border-color:var(--sel);background:var(--violet-bg)}.tc b{font-s
+ /* a green skill that is on the Skills line can be clicked to take it off again */
+ button.c.y{cursor:pointer;font-family:inherit;font-size:12px;font-weight:600;line-height:normal}
+ button.c.y:hover{filter:brightness(1.12)}
++
++/* "Scored for" drop-down with a search box */
++.rsel{position:relative}
++.rsel .rs-btn{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:6px;border:0;background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer;padding:0}
++.rsel .rs-btn i{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
++.rsel .rs-btn b{font-size:10px;color:var(--mute);flex:none}
++.rs-pop{position:absolute;z-index:60;top:calc(100% + 4px);left:0;right:0;box-sizing:border-box;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.4);padding:8px;display:flex;flex-direction:column;gap:6px}
++.rs-pop .rs-q{width:100%;text-align:left;box-sizing:border-box;border:1px solid var(--line);border-radius:7px;background:var(--surface2,transparent);color:var(--ink);padding:8px 10px;font:inherit;font-size:13px;font-weight:500;outline:0}
++.rs-pop .rs-q:focus{border-color:var(--sel)}
++.rs-list{max-height:min(320px,50vh);overflow:auto;text-align:left;font-weight:500}
++.rs-g{padding:8px 8px 3px;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
++.ro{padding:7px 8px;border-radius:6px;font-size:13px;color:var(--ink);cursor:pointer}
++.ro.on{background:var(--sel);color:#fff}
++.ro.cur:not(.on){font-weight:700;color:var(--sel)}
++.rs-none{padding:10px 8px;font-size:12.5px;color:var(--mute)}

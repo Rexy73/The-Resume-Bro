@@ -1,7 +1,45 @@
+import { useEffect, useRef, useState } from "react";
 import Engine from "./engine.js";
 
 export const scoreTone = (n) => (n >= 75 ? "good" : n >= 50 ? "mid" : "low");
 const ROLE_LIST = Engine.listRoles(), GROUPS = [...new Set(ROLE_LIST.map((x) => x.group))];
+
+/* A drop-down with a search box inside it, so a role can be found by typing ("nurse", "sales", "cad"…). */
+function RoleSelect({ value, onChange, autoLabel }) {
+  const [open, setOpen] = useState(false), [q, setQ] = useState(""), [at, setAt] = useState(0), box = useRef(null), input = useRef(null);
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hit = (text) => words.every((w) => text.toLowerCase().includes(w));
+  const items = [{ id: "auto", title: autoLabel, group: "" }, ...ROLE_LIST].filter((x) => !words.length || (x.id === "auto" ? hit("auto") : hit(x.title + " " + x.group + " " + x.id)));
+  const current = value === "auto" ? autoLabel : (ROLE_LIST.find((x) => x.id === value) || { title: value }).title;
+  useEffect(() => {
+    if (!open) return;
+    const away = (e) => { if (box.current && !box.current.contains(e.target)) setOpen(false); };
+    document.addEventListener("pointerdown", away); input.current && input.current.focus();
+    return () => document.removeEventListener("pointerdown", away);
+  }, [open]);
+  useEffect(() => { setAt(0); }, [q]);
+  useEffect(() => { if (open) { const el = box.current && box.current.querySelector(".ro.on"); el && el.scrollIntoView({ block: "nearest" }); } }, [at, open]);
+  const pick = (id) => { onChange(id); setOpen(false); setQ(""); };
+  const key = (e) => {
+    if (e.key === "Escape") { setOpen(false); setQ(""); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); setAt((i) => Math.min(items.length - 1, i + 1)); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setAt((i) => Math.max(0, i - 1)); }
+    else if (e.key === "Enter" && items[at]) { e.preventDefault(); pick(items[at].id); }
+  };
+  let lastGroup = null;
+  return (
+    <div className="f rsel" ref={box} title="Which role your resume is scored against"><span>Scored for</span>
+      <button type="button" className="rs-btn" onClick={() => setOpen((o) => !o)} aria-haspopup="listbox" aria-expanded={open}><i>{current}</i><b aria-hidden="true">▾</b></button>
+      {open && <div className="rs-pop" role="listbox" onKeyDown={key}>
+        <input ref={input} className="rs-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search roles…" aria-label="Search roles" />
+        <div className="rs-list">
+          {items.length === 0 && <div className="rs-none">No role matches “{q}”. Try a shorter word.</div>}
+          {items.map((x, i) => { const head = x.group && x.group !== lastGroup ? <div className="rs-g" key={"g" + x.group}>{x.group}</div> : null; lastGroup = x.group || lastGroup;
+            return [head, <div key={x.id} role="option" aria-selected={x.id === value} className={"ro" + (i === at ? " on" : "") + (x.id === value ? " cur" : "")} onMouseEnter={() => setAt(i)} onClick={() => pick(x.id)}>{x.title}</div>]; })}
+        </div>
+      </div>}
+    </div>);
+}
 const LEVEL = { high: "Fix", medium: "Improve", low: "Tip", good: "Good" };
 
 export default function ScorePanel({ r, roles, autoTitle, fromText, hasRole, roleMode, setRoleMode, onAdd, onRemove, canRemove, onFocus, onTailor }) {
@@ -9,10 +47,7 @@ export default function ScorePanel({ r, roles, autoTitle, fromText, hasRole, rol
   return (
     <div className="sp">
       <div className="card">
-        <label className="f" title="Which role your resume is scored against"><span>Scored for</span>
-          <select value={roleMode} onChange={(e) => setRoleMode(e.target.value)}>
-            <option value="auto">Auto ({autoTitle ? autoTitle + (fromText ? ", from your text" : "") : "none detected"})</option>
-            {GROUPS.map((g) => <optgroup key={g} label={g}>{ROLE_LIST.filter((x) => x.group === g).map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</optgroup>)}</select></label>
+        <RoleSelect value={roleMode} onChange={setRoleMode} autoLabel={"Auto (" + (autoTitle ? autoTitle + (fromText ? ", from your text" : "") : "none detected") + ")"} />
         <div className="sh"><div className={"ring " + scoreTone(r.total)} style={{ "--p": r.total }}><span>{r.total}</span><small>out of 100</small></div>
           <div className={"gr " + scoreTone(r.total)}>{label}</div><div className="mu">{hasRole ? "for " + r.roleTitle : "general review, no target role"}</div></div>
         {r.breakdown.map((b) => (
